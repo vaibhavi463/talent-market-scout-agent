@@ -21,6 +21,9 @@ __pycache__/
 htmlcov/
 .tox/
 
+# Generated report artifacts
+outputs/
+
 # IDE and OS files
 .vscode/
 .idea/

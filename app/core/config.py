@@ -135,6 +135,18 @@ class Settings(BaseSettings):
         description="Maximum retries for transient Adzuna HTTP failures (429/5xx/network).",
     )
 
+    # Market analysis & reporting settings (Stage 5)
+    enable_llm_insights: bool = Field(
+        default=True,
+        alias="ENABLE_LLM_INSIGHTS",
+        description="Enable optional Gemini insight synthesis with deterministic fallback.",
+    )
+    reports_output_dir: str = Field(
+        default="outputs",
+        alias="REPORTS_OUTPUT_DIR",
+        description="Directory where exported JSON and Markdown reports are saved.",
+    )
+
     @field_validator("gemini_model")
     @classmethod
     def _validate_gemini_model(cls, value: str) -> str:
@@ -205,6 +217,8 @@ class Settings(BaseSettings):
             "adzuna_results_per_page": self.adzuna_results_per_page,
             "adzuna_max_pages": self.adzuna_max_pages,
             "adzuna_configured": self.has_adzuna_credentials(),
+            "enable_llm_insights": self.enable_llm_insights,
+            "reports_output_dir": self.reports_output_dir,
         }
 
 
