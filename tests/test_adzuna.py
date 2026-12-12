@@ -1,6 +1,7 @@
 """Deterministic Stage 4 tests for Adzuna HTTPX client, normalizer, @tool, and graph."""
 
 import json
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -562,7 +563,8 @@ def test_graph_hitl_resume_followed_by_adzuna_retrieval_and_deduplication(
     assert completed["search_metadata"]["raw_result_count"] == 2
     assert len(completed["job_postings"]) == 1
     assert completed["job_postings"][0]["title"] == "Python Backend Dev"
-    assert completed["final_report"] is None
+    assert completed["final_report"] is not None
+    assert completed["final_report"]["job_count"] == 1
 
 
 def test_graph_fails_safely_when_adzuna_credentials_are_missing(
@@ -589,6 +591,7 @@ def test_graph_fails_safely_when_adzuna_credentials_are_missing(
 
 
 def test_run_main_displays_concise_job_summary_without_secrets(
+    tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -630,7 +633,7 @@ def test_run_main_displays_concise_job_summary_without_secrets(
     )
     monkeypatch.setattr(job_search, "_create_adzuna_client", lambda _s: client)
 
-    exit_code = run.main("Find Python Developer jobs in London")
+    exit_code = run.main("Find Python Developer jobs in London", output_dir=tmp_path)
     out = capsys.readouterr().out
 
     assert exit_code == 0

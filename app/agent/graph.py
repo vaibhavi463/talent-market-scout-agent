@@ -1,4 +1,4 @@
-"""Stage 4 LangGraph workflow with MemorySaver, HITL loop, and Adzuna job retrieval."""
+"""Stage 5 LangGraph workflow with MemorySaver, HITL, Adzuna retrieval, and market reporting."""
 
 from typing import Optional
 
@@ -8,7 +8,9 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from app.agent.nodes import (
+    analyze_market_node,
     analyze_request_node,
+    build_report_node,
     clarification_node,
     deduplicate_node,
     fetch_jobs_node,
@@ -25,13 +27,7 @@ from app.agent.state import AgentState
 def build_graph(
     checkpointer: Optional[BaseCheckpointSaver[str]] = None,
 ) -> CompiledStateGraph:
-    """Build and compile the Stage 4 Talent Market Scout StateGraph.
-
-    Stage 4 Topology:
-        START -> initialize -> analyze_request -> validate_request
-            -> (clarification_node -> validate_request | prepare_search | END)
-        prepare_search -> fetch_jobs -> (normalize -> deduplicate -> END | END)
-    """
+    """Build and compile the Stage 5 Talent Market Scout StateGraph."""
     builder = StateGraph(AgentState)
 
     builder.add_node("initialize", initialize_node)
@@ -42,6 +38,8 @@ def build_graph(
     builder.add_node("fetch_jobs", fetch_jobs_node)
     builder.add_node("normalize", normalize_node)
     builder.add_node("deduplicate", deduplicate_node)
+    builder.add_node("analyze_market", analyze_market_node)
+    builder.add_node("build_report", build_report_node)
 
     builder.add_edge(START, "initialize")
     builder.add_edge("initialize", "analyze_request")
@@ -66,7 +64,9 @@ def build_graph(
         },
     )
     builder.add_edge("normalize", "deduplicate")
-    builder.add_edge("deduplicate", END)
+    builder.add_edge("deduplicate", "analyze_market")
+    builder.add_edge("analyze_market", "build_report")
+    builder.add_edge("build_report", END)
 
     active_checkpointer = checkpointer if checkpointer is not None else MemorySaver()
     return builder.compile(checkpointer=active_checkpointer)

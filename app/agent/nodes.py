@@ -9,6 +9,7 @@ from langgraph.types import interrupt
 from pydantic import ValidationError
 
 from app.agent.state import AgentState
+from app.analysis.report_builder import build_market_report, run_market_analysis
 from app.core.config import ConfigurationError, Settings, get_settings
 from app.prompts.request_analysis import build_request_analysis_messages
 from app.schemas.request import RequestExtractionResult, TalentSearchRequest
@@ -353,6 +354,7 @@ def initialize_node(state: AgentState) -> dict[str, Any]:
     raw_params = state.get("search_params")
     raw_metadata = state.get("search_metadata")
     raw_postings = state.get("job_postings")
+    raw_analysis = state.get("analysis_results")
 
     return {
         "user_query": user_query,
@@ -372,6 +374,7 @@ def initialize_node(state: AgentState) -> dict[str, Any]:
         "search_params": dict(raw_params) if isinstance(raw_params, dict) else {},
         "search_metadata": dict(raw_metadata) if isinstance(raw_metadata, dict) else {},
         "job_postings": list(raw_postings) if isinstance(raw_postings, list) else [],
+        "analysis_results": dict(raw_analysis) if isinstance(raw_analysis, dict) else {},
         "final_report": state.get("final_report"),
     }
 
@@ -739,5 +742,30 @@ def deduplicate_node(state: AgentState) -> dict[str, Any]:
     return {
         "job_postings": unique,
         "search_metadata": metadata,
+    }
+
+
+def analyze_market_node(state: AgentState) -> dict[str, Any]:
+    """Run deterministic Stage 5 analyzers on unique normalized job postings."""
+    postings = state.get("job_postings") or []
+    analysis = run_market_analysis(
+        postings,
+        search_params=state.get("search_params"),
+        search_metadata=state.get("search_metadata"),
+    )
+    return {"analysis_results": analysis}
+
+
+def build_report_node(state: AgentState) -> dict[str, Any]:
+    """Assemble and validate the final TalentMarketReport into AgentState."""
+    postings = state.get("job_postings") or []
+    report = build_market_report(
+        postings,
+        search_params=state.get("search_params"),
+        search_metadata=state.get("search_metadata"),
+        precomputed_analysis=state.get("analysis_results") or None,
+    )
+    return {
+        "final_report": report.model_dump(mode="json"),
         "workflow_status": "completed",
     }

@@ -114,7 +114,8 @@ def test_graph_compiles_with_checkpointer_and_is_invocable() -> None:
         "location": "Boston",
     }
     assert result["job_postings"] == []
-    assert result["final_report"] is None
+    assert result["final_report"] is not None
+    assert result["final_report"]["job_count"] == 0
 
 
 def test_graph_invocation_updates_state_for_valid_input() -> None:
@@ -156,7 +157,7 @@ def test_graph_invocation_with_minimal_partial_state() -> None:
     assert result["clarification_answers"] == {}
     assert result["job_postings"] == []
     assert result["errors"] == []
-    assert result["final_report"] is None
+    assert result["final_report"] is not None
 
 
 def test_graph_invocations_do_not_share_mutable_state() -> None:
@@ -268,7 +269,7 @@ def test_missing_role_extraction_pauses_at_interrupt_and_resumes_with_role(
         "location": "Germany",
     }
     assert resumed["job_postings"] == []
-    assert resumed["final_report"] is None
+    assert resumed["final_report"] is not None
     assert len(stub.calls) == 1  # Resume must not re-run analyze_request and overwrite user answer.
 
 
@@ -1118,10 +1119,11 @@ def test_settings_rejects_blank_gemini_model(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_run_main_interactive_hitl_workflow_with_mocked_gemini(
+    tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """run.main() pauses on clarification, accepts user input, resumes, and prepares params."""
+    """run.main() pauses on clarification, accepts user input, resumes, and builds report."""
     get_settings.cache_clear()
     monkeypatch.setenv("GOOGLE_API_KEY", "secret-key-must-not-print")
     monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
@@ -1140,13 +1142,14 @@ def test_run_main_interactive_hitl_workflow_with_mocked_gemini(
     exit_code = run.main(
         "Find software jobs in Germany.",
         input_fn=lambda _prompt: next(answers),
+        output_dir=tmp_path,
     )
     captured = capsys.readouterr()
 
     assert exit_code == 0
     assert "secret-key-must-not-print" not in captured.out
     assert "Which software role are you interested in?" in captured.out
-    assert "Request validated and real job postings retrieved." in captured.out
+    assert "Request validated, job postings retrieved, and market report generated." in captured.out
     params_block = captured.out.split("=== Search Parameters ===", 1)[1].split(
         "=== Search Metadata ===", 1
     )[0]

@@ -2,137 +2,86 @@
 
 An AI-powered talent market intelligence agent built with **Python**, **LangGraph**, **LangChain**, **Google Gemini**, **HTTPX**, **Adzuna Jobs API**, and **Pydantic**.
 
-> **Current Status:** Stage 4 — Real Job Search API Integration (Adzuna, LangChain `@tool`, Pagination, Normalization & Deduplication).  
-> **Stage 5 (Market Analysis & Report Generation)** and **Stage 6 (Streamlit UI)** have **not yet been implemented**.
+> **Current Status:** Stage 5 — Deterministic Market Analysis, Grounded Insights, & JSON/Markdown Report Export.  
+> **Stage 6 (Streamlit UI & Final Delivery)** has **not yet been implemented**.
 
 ---
 
-## 1. Stage 4 Architecture
+## 1. Stage 5 Architecture
 
 ```text
-START
-  │
-  ▼
-initialize
-  │
-  ▼
-analyze_request  (Gemini 2.5 Flash structured extraction)
-  │
-  ▼
-validate_request ◀────────────────────────────┐
-  │                                           │
-  ▼                                           │
-[route_after_validation]                      │
-  ├── needs clarification       ──▶ clarification_node (interrupt -> resume) ──┘
-  ├── failed / max attempts     ──▶ END
-  └── complete & valid          ──▶ prepare_search
-                                       │
-                                       ▼
-                                   fetch_jobs (LangChain @tool -> AdzunaClient)
-                                       │
-                                 [route_after_fetch]
-                                   ├── failed ──▶ END
-                                   └── ok     ──▶ normalize ──▶ deduplicate ──▶ END
+START -> initialize -> analyze_request -> validate_request ◀──────────────┐
+                                              │                           │
+                                  [route_after_validation]                │
+                                    ├── clarification_node (interrupt) ───┘
+                                    ├── __end__ (failed / max attempts)
+                                    └── prepare_search
+                                          └── fetch_jobs (@tool -> AdzunaClient)
+                                                └── [route_after_fetch]
+                                                      ├── __end__ (failed)
+                                                      └── normalize -> deduplicate -> analyze_market -> build_report -> END
 ```
 
 ---
 
-## 2. Adzuna API Registration & Configuration
+## 2. Analysis Methodology & Data Quality Rules
 
-1. Register a free developer account at [https://developer.adzuna.com/](https://developer.adzuna.com/) and create an application to obtain an **App ID** and **App Key** (see [https://developer.adzuna.com/docs/search](https://developer.adzuna.com/docs/search)).
-2. Add your credentials to `.env` (never commit `.env`):
+### Data Quality & Eligibility
+Every unique posting from Stage 4 is evaluated independently per dimension—a posting missing a salary is **not** discarded from skills, employer, or demand counts. [report_builder.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/analysis/report_builder.py) tracks `total_retrieved_postings`, `unique_postings`, `postings_with_salary`, `postings_with_descriptions`, `postings_with_employer`, and per-analyzer exclusion counts and reasons.
 
-```env
-GOOGLE_API_KEY=your_google_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
+### Salary Analysis (`app/analysis/salary_analyzer.py`)
+- Missing, negative, non-numeric, or inverted (`salary_min > salary_max`) salaries are excluded—never treated as `0`.
+- **Strict cohort separation:** Postings are grouped by `(currency, salary_period, salary_is_predicted)`. Different currencies (e.g., `GBP` vs `USD`), different periods (`annual`, `monthly`, `weekly`, `daily`, `hourly`, `unspecified`), and predicted vs. explicitly reported salaries are **never combined**.
+- Currencies and salary periods are never guessed when omitted by the API.
+- Requires at least `2` comparable observations per cohort (`MIN_COMPARABLE_SAMPLE_SIZE = 2`); smaller cohorts return `status="insufficient_data"`.
+- Guarantees `min_salary <= median_salary <= max_salary` and `min_salary <= mean_salary <= max_salary`.
 
-ADZUNA_APP_ID=your_adzuna_app_id_here
-ADZUNA_APP_KEY=your_adzuna_app_key_here
-ADZUNA_COUNTRY=gb
-ADZUNA_RESULTS_PER_PAGE=20
-ADZUNA_MAX_PAGES=3
-ADZUNA_TIMEOUT_SECONDS=20.0
-```
+### Skills Analysis (`app/analysis/skills_analyzer.py`)
+- Uses a transparent regex-backed taxonomy (`SKILL_TAXONOMY`) separating **technical** and **soft** skills, normalizing synonyms (e.g., `k8s` -> `Kubernetes`, `postgres` -> `PostgreSQL`, `aws` -> `AWS`) with strict boundaries to avoid partial-word false positives (e.g., `Java` vs `JavaScript`, `SQL` vs `PostgreSQL`).
+- Counts each skill **at most once per posting** across available titles and descriptions.
+- Wording explicitly states `"mentioned in job postings"` rather than asserting mandatory job requirements.
 
-- `ADZUNA_APP_KEY` is stored as a Pydantic `SecretStr`, never printed in logs or exception messages, and `.env` is excluded via `.gitignore`.
-- `ADZUNA_COUNTRY` is explicit (default `gb`; never guessed silently from user text).
+### Employer Analysis (`app/analysis/employer_analyzer.py`)
+- Deduplicates by `(provider, provider_job_id)`, excludes missing/blank company names, normalizes casing/whitespace only for grouping while preserving display names, and **never merges distinct employers with similar names**.
+- Reports employer posting counts and shares strictly within the retrieved dataset.
 
----
+### Hiring Demand Indicators (`app/analysis/demand_analyzer.py`)
+- Reports descriptive counts for unique retrieved postings vs. Adzuna's `total_available`, preserving `partial_results` flags.
+- Breaks down distributions by employer, employment type, category, location, and explicit title seniority (`Senior`, `Staff`, `Lead`, etc.) without inventing missing labels or claiming growth/decline from a single snapshot.
 
-## 3. Endpoint, Authentication & Tool Design
-
-- **Endpoint:** `GET https://api.adzuna.com/v1/api/jobs/{country}/search/{page}` (1-based pagination).
-- **Authentication:** Passes `app_id` and `app_key` as query parameters via HTTPX `params=...`. Credentials and query strings are automatically redacted from error text.
-- **Parameter mapping:**
-  - `role` -> `what`
-  - `location` -> `where`
-  - `employment_type` -> mapped only when explicitly supported (`full_time=1`, `part_time=1`, `permanent=1`, `contract=1`).
-- **LangChain `@tool` ([job_search.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/tools/job_search.py)):** `search_adzuna_jobs` uses `@tool` with a Pydantic `JobSearchInput` `args_schema`. The graph invokes `search_adzuna_jobs.invoke(search_params)` deterministically from `fetch_jobs_node` (no autonomous LLM tool-calling loop).
-- **HTTP Client ([adzuna_client.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/tools/adzuna_client.py)):** Uses `httpx.Client` with explicit timeouts and bounded retries only for transient errors (`429`, `5xx`, timeouts, transport errors). Never retries `400`, `401`, `403`, or malformed JSON/schema responses.
+### Grounded Insights & Safeguards (`app/analysis/insights_generator.py`)
+- Deterministic insights (`generate_deterministic_insights`) serve as the baseline source of truth.
+- When `ENABLE_LLM_INSIGHTS=true` and `GOOGLE_API_KEY` is configured, Gemini synthesizes structured `MarketInsight` items strictly from deterministic JSON metrics. Output is checked by `_is_llm_output_grounded()` to reject ungrounded numbers or disallowed claims (e.g., `"entire labor market"`, `"market is growing"`) and falls back automatically to deterministic insights on failure.
 
 ---
 
-## 4. Pagination, Normalization & Deduplication
+## 3. Report Schema & Exports
 
-- **Bounded Pagination:** Fetches pages `1..ADZUNA_MAX_PAGES`, stopping early when a page returns `0` results or `len(raw_results) >= total_available`. If page 1 fails, an error is raised and `workflow_status="failed"`. If a later page fails after earlier successes, valid results are preserved and `search_metadata["partial_results"] = True`.
-- **Normalization ([job_normalizer.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/tools/job_normalizer.py) & [job.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/schemas/job.py)):** Converts raw Adzuna items into validated `JobPosting` objects, stripping HTML markup via stdlib `HTMLParser`, collapsing whitespace, normalizing ISO-8601 timestamps to UTC, safely extracting nested `company`/`location`/`category` fields, validating salary bounds (`0 <= salary_min <= salary_max`), and never inventing missing salaries or currencies.
-- **Deduplication:** Deterministic deduplication keeping the first valid posting:
-  - Primary key: `(provider, provider_job_id)`
-  - Fallback key when provider ID is absent: `(normalized_title, normalized_company, normalized_location, created_at_or_redirect_url)`
-  - Distinct jobs sharing identical titles are preserved.
+- **Schema ([report.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/schemas/report.py)):** `TalentMarketReport` includes `report_generated_at`, `role`, `location`, `search_parameters`, `provider`, `retrieval_metadata`, `data_quality` (`DataQualityReport`), `salary_statistics` (`SalaryStatistics`), `salary_analysis` (`SalaryAnalysis`), `top_skills`, `skill_demand` (`SkillsAnalysis`), `top_employers`, `employer_demand` (`EmployerAnalysis`), `hiring_demand` (`HiringDemandAnalysis`), `market_insights` (`list[MarketInsight]`), `hiring_outlook`, `data_limitations`, and `limitations`.
+- **JSON & Markdown Export ([report_exporter.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/analysis/report_exporter.py)):**
+  - `export_report_json()`: `report.model_dump_json(indent=2)`
+  - `export_report_markdown()`: 9-section readable Markdown report showing sample sizes, denominators, unavailable stats, and partial retrieval warnings.
+  - `save_report_files()`: Saves unique timestamped `.json` and `.md` files into `REPORTS_OUTPUT_DIR` (`outputs/`).
 
 ---
 
-## 5. How to Run & Sample Output
+## 4. How to Run & Test
 
 ```powershell
+# Interactive workflow (requires GOOGLE_API_KEY, ADZUNA_APP_ID, ADZUNA_APP_KEY in .env)
 .\.venv\Scripts\python.exe run.py
-.\.venv\Scripts\python.exe run.py "Find senior Python developer jobs in London"
-```
 
-Example summary output when configured:
+# Demo fixture preview (clearly labelled non-live fixture data, exports JSON + MD to outputs/)
+.\.venv\Scripts\python.exe run.py --demo-fixture
 
-```text
-Agent: Request validated and real job postings retrieved.
-
-=== Search Parameters ===
-{
-  "role": "Python Developer",
-  "location": "London",
-  "experience_level": "Senior"
-}
-
-=== Search Metadata ===
-{
-  "provider": "adzuna",
-  "country": "gb",
-  "total_available": 42,
-  "pages_fetched": 2,
-  "raw_result_count": 40,
-  "unique_result_count": 38,
-  "partial_results": false
-}
-
-=== Retrieved Job Postings (38 unique) ===
-1. Senior Python Developer — Example FinTech Ltd (London)
-   URL: https://www.adzuna.co.uk/jobs/details/123456
-```
-
----
-
-## 6. Testing
-
-Run the full deterministic Pytest suite (uses mocked HTTPX transports and mocked Gemini; no live keys or network access required):
-
-```powershell
+# Run deterministic test suite (no network calls or live keys required)
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
 ---
 
-## 7. API & Known Limitations
+## 5. Known Limitations & Stage 6 Scope
 
-- **Snippet-only descriptions:** Adzuna's public search API commonly returns truncated description snippets rather than full job-post prose; full skill extraction in Stage 5 must account for snippet truncation.
-- **Explicit country configuration:** `ADZUNA_COUNTRY` must match the target market (`gb` for UK, `us`, `de`, etc.); cross-country queries require configuring `ADZUNA_COUNTRY`.
-- **In-memory checkpoints:** `MemorySaver` does not survive process restarts.
-- **Not yet implemented (Stage 5 & Stage 6):** Salary statistics, skills extraction, employer demand rankings, market outlook, final `TalentMarketReport` generation, and Streamlit UI.
+- **Dataset vs. entire labor market:** Retrieved postings reflect a bounded Adzuna API snapshot (often with snippet-only descriptions and omitted currencies/periods), not the entire labor market.
+- **In-memory checkpoints:** `MemorySaver` does not persist across process restarts.
+- **Not yet implemented (Stage 6):** Streamlit UI, production deployment, PDF/presentation export, and database-backed checkpointing.
