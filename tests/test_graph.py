@@ -12,6 +12,8 @@ from pydantic import ValidationError
 import run
 from app.agent import nodes
 from app.agent.graph import build_graph, graph
+from app.tools import job_search
+from app.tools.adzuna_client import AdzunaFetchResult
 from app.agent.nodes import route_after_validation
 from app.agent.session import (
     InvalidResumeInputError,
@@ -59,12 +61,21 @@ def _fresh_config() -> dict[str, dict[str, str]]:
     return build_thread_config(generate_thread_id())
 
 
+class _EmptyAdzunaClientStub:
+    """Default Stage 1-3 test double returning empty Adzuna results with no network calls."""
+
+    def search_jobs(self, **kwargs: Any) -> AdzunaFetchResult:
+        return AdzunaFetchResult(raw_results=[], total_available=0, pages_fetched=1)
+
+
 @pytest.fixture(autouse=True)
 def _isolate_settings_and_mock_gemini(monkeypatch: pytest.MonkeyPatch) -> None:
     """Prevent accidental live network calls and isolate cached Settings across tests."""
     get_settings.cache_clear()
     monkeypatch.setenv("GOOGLE_API_KEY", "test-mock-api-key")
     monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("ADZUNA_APP_ID", "test-adzuna-id")
+    monkeypatch.setenv("ADZUNA_APP_KEY", "test-adzuna-key")
 
     default_stub = _StubAnalyzer(
         response=RequestExtractionResult(
@@ -75,6 +86,9 @@ def _isolate_settings_and_mock_gemini(monkeypatch: pytest.MonkeyPatch) -> None:
         )
     )
     monkeypatch.setattr(nodes, "_build_request_analyzer", lambda _settings: default_stub)
+    monkeypatch.setattr(
+        job_search, "_create_adzuna_client", lambda _settings: _EmptyAdzunaClientStub()
+    )
     yield
     get_settings.cache_clear()
 
@@ -1132,12 +1146,12 @@ def test_run_main_interactive_hitl_workflow_with_mocked_gemini(
     assert exit_code == 0
     assert "secret-key-must-not-print" not in captured.out
     assert "Which software role are you interested in?" in captured.out
-    assert "Request validated. Search parameters prepared." in captured.out
-    state_block = captured.out.split("=== Resulting Agent State ===", 1)[1].split(
-        "Agent: Request validated. Search parameters prepared.", 1
+    assert "Request validated and real job postings retrieved." in captured.out
+    params_block = captured.out.split("=== Search Parameters ===", 1)[1].split(
+        "=== Search Metadata ===", 1
     )[0]
-    parsed_state = json.loads(state_block)
-    assert parsed_state["search_params"] == {
+    parsed_params = json.loads(params_block)
+    assert parsed_params == {
         "role": "Python Backend Developer",
         "location": "Germany",
     }

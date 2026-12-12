@@ -10,7 +10,32 @@ _PLACEHOLDER_KEYS = {
     "",
     "your_google_api_key_here",
     "your-google-api-key-here",
+    "your_adzuna_app_id_here",
+    "your_adzuna_app_key_here",
     "changeme",
+}
+
+SUPPORTED_ADZUNA_COUNTRIES = {
+    "at",
+    "au",
+    "be",
+    "br",
+    "ca",
+    "ch",
+    "de",
+    "es",
+    "fr",
+    "gb",
+    "in",
+    "it",
+    "mx",
+    "nl",
+    "nz",
+    "pl",
+    "ru",
+    "sg",
+    "us",
+    "za",
 }
 
 
@@ -66,12 +91,67 @@ class Settings(BaseSettings):
         description="Maximum Human-in-the-Loop clarification cycles per session.",
     )
 
+    # Adzuna Jobs API settings (Stage 4)
+    adzuna_app_id: Optional[str] = Field(
+        default=None,
+        alias="ADZUNA_APP_ID",
+        description="Adzuna API application ID.",
+    )
+    adzuna_app_key: Optional[SecretStr] = Field(
+        default=None,
+        alias="ADZUNA_APP_KEY",
+        description="Adzuna API application key. Never logged or exposed.",
+    )
+    adzuna_country: str = Field(
+        default="gb",
+        alias="ADZUNA_COUNTRY",
+        description="Explicit 2-letter Adzuna country code (e.g., 'gb', 'us', 'de').",
+    )
+    adzuna_results_per_page: int = Field(
+        default=20,
+        ge=1,
+        le=50,
+        alias="ADZUNA_RESULTS_PER_PAGE",
+        description="Number of job postings requested per Adzuna page (1-50).",
+    )
+    adzuna_max_pages: int = Field(
+        default=3,
+        ge=1,
+        le=20,
+        alias="ADZUNA_MAX_PAGES",
+        description="Maximum number of pages fetched per Adzuna search.",
+    )
+    adzuna_timeout_seconds: float = Field(
+        default=20.0,
+        gt=0.0,
+        alias="ADZUNA_TIMEOUT_SECONDS",
+        description="HTTP request timeout in seconds for Adzuna API calls.",
+    )
+    adzuna_max_retries: int = Field(
+        default=2,
+        ge=0,
+        le=5,
+        alias="ADZUNA_MAX_RETRIES",
+        description="Maximum retries for transient Adzuna HTTP failures (429/5xx/network).",
+    )
+
     @field_validator("gemini_model")
     @classmethod
     def _validate_gemini_model(cls, value: str) -> str:
         cleaned = value.strip()
         if not cleaned:
             raise ValueError("GEMINI_MODEL must be a non-empty model identifier.")
+        return cleaned
+
+    @field_validator("adzuna_country")
+    @classmethod
+    def _validate_adzuna_country(cls, value: str) -> str:
+        cleaned = value.strip().lower()
+        if cleaned not in SUPPORTED_ADZUNA_COUNTRIES:
+            supported = ", ".join(sorted(SUPPORTED_ADZUNA_COUNTRIES))
+            raise ValueError(
+                f"Invalid ADZUNA_COUNTRY '{value}'. Expected one of: {supported}."
+            )
         return cleaned
 
     def has_google_api_key(self) -> bool:
@@ -91,6 +171,28 @@ class Settings(BaseSettings):
         assert self.google_api_key is not None
         return self.google_api_key.get_secret_value().strip()
 
+    def has_adzuna_credentials(self) -> bool:
+        """Return True if both ADZUNA_APP_ID and ADZUNA_APP_KEY are configured."""
+        if not self.adzuna_app_id or self.adzuna_app_key is None:
+            return False
+        app_id = self.adzuna_app_id.strip()
+        app_key = self.adzuna_app_key.get_secret_value().strip()
+        return (
+            app_id.lower() not in _PLACEHOLDER_KEYS
+            and app_key.lower() not in _PLACEHOLDER_KEYS
+        )
+
+    def require_adzuna_credentials(self) -> tuple[str, str]:
+        """Return (app_id, app_key) for Adzuna or raise ConfigurationError."""
+        if not self.has_adzuna_credentials():
+            raise ConfigurationError(
+                "Adzuna credentials are missing or still set to placeholders. "
+                "Set ADZUNA_APP_ID and ADZUNA_APP_KEY in your `.env` file before searching jobs."
+            )
+        assert self.adzuna_app_id is not None
+        assert self.adzuna_app_key is not None
+        return self.adzuna_app_id.strip(), self.adzuna_app_key.get_secret_value().strip()
+
     def safe_summary(self) -> dict[str, object]:
         """Return a log-safe configuration summary without exposing secrets."""
         return {
@@ -99,6 +201,10 @@ class Settings(BaseSettings):
             "gemini_timeout_seconds": self.gemini_timeout_seconds,
             "max_clarification_attempts": self.max_clarification_attempts,
             "google_api_key_configured": self.has_google_api_key(),
+            "adzuna_country": self.adzuna_country,
+            "adzuna_results_per_page": self.adzuna_results_per_page,
+            "adzuna_max_pages": self.adzuna_max_pages,
+            "adzuna_configured": self.has_adzuna_credentials(),
         }
 
 

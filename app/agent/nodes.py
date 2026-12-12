@@ -12,6 +12,8 @@ from app.agent.state import AgentState
 from app.core.config import ConfigurationError, Settings, get_settings
 from app.prompts.request_analysis import build_request_analysis_messages
 from app.schemas.request import RequestExtractionResult, TalentSearchRequest
+from app.tools.job_normalizer import deduplicate_job_postings, normalize_adzuna_records
+from app.tools.job_search import search_adzuna_jobs
 
 _VAGUE_RESPONSES = {
     "jobs",
@@ -349,6 +351,7 @@ def initialize_node(state: AgentState) -> dict[str, Any]:
     raw_answers = state.get("clarification_answers")
     raw_validation_errors = state.get("validation_errors")
     raw_params = state.get("search_params")
+    raw_metadata = state.get("search_metadata")
     raw_postings = state.get("job_postings")
 
     return {
@@ -367,6 +370,7 @@ def initialize_node(state: AgentState) -> dict[str, Any]:
             list(raw_validation_errors) if isinstance(raw_validation_errors, list) else []
         ),
         "search_params": dict(raw_params) if isinstance(raw_params, dict) else {},
+        "search_metadata": dict(raw_metadata) if isinstance(raw_metadata, dict) else {},
         "job_postings": list(raw_postings) if isinstance(raw_postings, list) else [],
         "final_report": state.get("final_report"),
     }
@@ -635,7 +639,7 @@ def clarification_node(state: AgentState, config: RunnableConfig) -> dict[str, A
 
 
 def prepare_search_node(state: AgentState) -> dict[str, Any]:
-    """Construct normalized search parameters without executing external job searches."""
+    """Construct normalized search parameters before invoking job retrieval."""
     validated = TalentSearchRequest(
         role=state["role"],  # type: ignore[arg-type]
         location=state["location"],  # type: ignore[arg-type]
@@ -649,8 +653,91 @@ def prepare_search_node(state: AgentState) -> dict[str, Any]:
         "employment_type": validated.employment_type,
         "clarification_needed": False,
         "clarification_question": None,
-        "workflow_status": "completed",
+        "workflow_status": "in_progress",
         "validation_errors": [],
         "search_params": validated.model_dump(exclude_none=True),
+        "search_metadata": {},
         "job_postings": [],
+    }
+
+
+def fetch_jobs_node(state: AgentState) -> dict[str, Any]:
+    """Invoke the LangChain Adzuna @tool deterministically using validated search_params."""
+    search_params = state.get("search_params") or {}
+    if not search_params.get("role") or not search_params.get("location"):
+        return {
+            "workflow_status": "failed",
+            "job_postings": [],
+            "errors": ["Cannot fetch jobs without validated role and location."],
+        }
+
+    try:
+        tool_result = search_adzuna_jobs.invoke(search_params)
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "workflow_status": "failed",
+            "job_postings": [],
+            "errors": [f"Job search tool failed: {exc}"],
+        }
+
+    if not isinstance(tool_result, dict) or not tool_result.get("ok"):
+        tool_errors = (
+            list(tool_result.get("errors", []))
+            if isinstance(tool_result, dict)
+            else ["Job search tool returned unexpected response."]
+        )
+        return {
+            "workflow_status": "failed",
+            "job_postings": [],
+            "search_metadata": (
+                dict(tool_result.get("metadata", {}))
+                if isinstance(tool_result, dict)
+                else {}
+            ),
+            "errors": tool_errors or ["Adzuna job search failed."],
+        }
+
+    updates: dict[str, Any] = {
+        "job_postings": list(tool_result.get("postings") or []),
+        "search_metadata": dict(tool_result.get("metadata") or {}),
+    }
+    tool_errors = list(tool_result.get("errors") or [])
+    if tool_errors:
+        updates["errors"] = tool_errors
+    return updates
+
+
+def route_after_fetch(state: AgentState) -> Literal["normalize", "__end__"]:
+    """Stop cleanly on failed job retrieval instead of masking errors."""
+    if state.get("workflow_status") == "failed":
+        return "__end__"
+    return "normalize"
+
+
+def normalize_node(state: AgentState) -> dict[str, Any]:
+    """Validate and normalize job postings stored in AgentState."""
+    raw_postings = state.get("job_postings") or []
+    normalized, warnings = normalize_adzuna_records(raw_postings)
+    updates: dict[str, Any] = {
+        "job_postings": [posting.model_dump(mode="json") for posting in normalized],
+    }
+    if warnings:
+        updates["errors"] = warnings
+    return updates
+
+
+def deduplicate_node(state: AgentState) -> dict[str, Any]:
+    """Deduplicate normalized job postings and finalize retrieval metadata."""
+    postings = state.get("job_postings") or []
+    unique, raw_count, unique_count = deduplicate_job_postings(postings)
+
+    metadata = dict(state.get("search_metadata") or {})
+    if "raw_result_count" not in metadata:
+        metadata["raw_result_count"] = raw_count
+    metadata["unique_result_count"] = unique_count
+
+    return {
+        "job_postings": unique,
+        "search_metadata": metadata,
+        "workflow_status": "completed",
     }

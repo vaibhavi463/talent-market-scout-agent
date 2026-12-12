@@ -1,33 +1,13 @@
 # Talent Market Scout Agent
 
-An AI-powered talent market intelligence agent built with **Python**, **LangGraph**, **LangChain**, **Google Gemini**, and **Pydantic**.
+An AI-powered talent market intelligence agent built with **Python**, **LangGraph**, **LangChain**, **Google Gemini**, **HTTPX**, **Adzuna Jobs API**, and **Pydantic**.
 
-> **Current Status:** Stage 3 — Human-in-the-Loop (`interrupt` / `Command(resume=...)`) & Thread Checkpointing (`MemorySaver`).  
-> Adzuna live jobs integration (Stage 4), market analysis (Stage 5), and Streamlit UI (Stage 6) are intentionally deferred to upcoming stages.
-
----
-
-## 1. Project Overview
-
-The **Talent Market Scout Agent** helps recruiters understand the talent market for a given role and location. In Stage 3, incomplete or ambiguous hiring requests no longer fail at the end of a single turn—instead, the graph **pauses cleanly using LangGraph `interrupt()`**, preserves full workflow state in an in-memory checkpoint keyed by `thread_id`, accepts real user clarification via `Command(resume=...)`, re-validates the updated parameters across as many cycles as needed (up to a configurable attempt limit), and transitions into `prepare_search` once complete.
+> **Current Status:** Stage 4 — Real Job Search API Integration (Adzuna, LangChain `@tool`, Pagination, Normalization & Deduplication).  
+> **Stage 5 (Market Analysis & Report Generation)** and **Stage 6 (Streamlit UI)** have **not yet been implemented**.
 
 ---
 
-## 2. Technology Stack
-
-| Layer | Technology |
-| :--- | :--- |
-| Language | Python 3.11+ |
-| Agent Orchestration | LangGraph (`StateGraph`, `interrupt`, `Command`) |
-| Checkpointing | `langgraph.checkpoint.memory.MemorySaver` (in-memory) |
-| LLM Framework | LangChain + `langchain-google-genai` (`ChatGoogleGenerativeAI`) |
-| LLM Model | Google Gemini (`gemini-2.5-flash` by default) |
-| Validation & Settings | Pydantic v2 + `pydantic-settings` |
-| Testing | Pytest (deterministic with mocked Gemini) |
-
----
-
-## 3. Stage 3 Architecture
+## 1. Stage 4 Architecture
 
 ```text
 START
@@ -43,117 +23,106 @@ validate_request ◀────────────────────
   │                                           │
   ▼                                           │
 [route_after_validation]                      │
-  ├── complete & valid          ──▶ prepare_search ──▶ END
+  ├── needs clarification       ──▶ clarification_node (interrupt -> resume) ──┘
   ├── failed / max attempts     ──▶ END
-  └── needs clarification       ──▶ clarification_node
+  └── complete & valid          ──▶ prepare_search
                                        │
-                                   interrupt(payload)  [PAUSES]
+                                       ▼
+                                   fetch_jobs (LangChain @tool -> AdzunaClient)
                                        │
-                               Command(resume=answer) [RESUMES]
-                                       │
-                                       └──────────────┘
-```
-
-Notice that after `clarification_node` processes a user's clarification answer, the edge routes back to **`validate_request`** rather than `analyze_request`—preventing Gemini from overwriting explicit answers provided by the user.
-
-### Core HITL & State Concepts Explained
-
-| Concept | What It Is & How It Differs |
-| :--- | :--- |
-| **Graph State (`AgentState`)** | The typed dictionary (`TypedDict`) representing current workflow data (`user_query`, `role`, `location`, `clarification_attempts`, `validation_errors`, `errors`, `search_params`, etc.). |
-| **Checkpoint** | A serialized snapshot of `AgentState` and next-node execution pointers saved automatically at superstep boundaries by `MemorySaver`. |
-| **Thread ID (`thread_id`)** | The unique session identifier passed in `config={"configurable": {"thread_id": "..."}}` that isolates one conversation's checkpoints from every other conversation. |
-| **Interrupt (`interrupt()`)** | A LangGraph control primitive called inside `clarification_node` that halts graph execution, saves a checkpoint, and returns a structured `__interrupt__` payload to the caller. On resume, LangGraph re-runs `clarification_node` from its top, so nothing non-idempotent runs before `interrupt()`. |
-| **Resume Command (`Command(resume=...)`)** | The LangGraph instruction passed to `graph.invoke(Command(resume=answer), config=config)` on the **same `thread_id`** so `interrupt()` returns `answer` and the graph continues into `validate_request`. |
-
----
-
-## 4. Thread & Session Management (`app/agent/session.py`)
-
-[session.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/agent/session.py) provides a small, reusable session layer around the compiled graph:
-
-- `generate_thread_id()`: Generates unique IDs (`scout-<12-hex-chars>`).
-- `validate_thread_id()` & `build_thread_config()`: Rejects blank/malformed IDs and builds `{"configurable": {"thread_id": ...}}`.
-- `start_workflow(...)`: Prevents `thread_id` collisions and runs initial `graph.invoke(...)`.
-- `resume_workflow(thread_id, user_response)`: Verifies the thread exists, is currently paused on an interrupt, matches `thread_id`, validates the resume payload, and invokes `Command(resume=...)`. Raises clear `SessionError` subclasses (`InvalidThreadIdError`, `SessionNotFoundError`, `SessionAlreadyCompletedError`, `InvalidResumeInputError`, `SessionConflictError`) on misuse.
-- `get_session_status(thread_id)`: Inspects checkpoint state (`unknown`, `paused`, `completed`).
-
----
-
-## 5. Folder Structure
-
-```text
-talent-market-scout/
-├── app/
-│   ├── __init__.py
-│   ├── agent/
-│   │   ├── __init__.py
-│   │   ├── graph.py           # Compiled StateGraph with MemorySaver checkpointer
-│   │   ├── nodes.py           # Nodes including interrupt-based clarification_node
-│   │   ├── session.py         # Thread ID & HITL start/resume helpers
-│   │   └── state.py           # TypedDict AgentState with HITL tracking fields
-│   ├── core/
-│   │   ├── __init__.py
-│   │   └── config.py          # pydantic-settings including MAX_CLARIFICATION_ATTEMPTS
-│   ├── prompts/
-│   │   ├── __init__.py
-│   │   └── request_analysis.py
-│   ├── schemas/
-│   │   ├── __init__.py
-│   │   ├── report.py
-│   │   └── request.py
-│   ├── tools/                 # Reserved for Stage 4 (Adzuna API & tools)
-│   └── analysis/              # Reserved for Stage 5 (Market analytics)
-├── tests/
-│   ├── __init__.py
-│   └── test_graph.py          # Deterministic Stage 1, 2 & 3 tests
-├── samples/
-├── .env                       # Local secrets (gitignored)
-├── .env.example               # Placeholder template
-├── .gitignore
-├── requirements.txt
-├── README.md
-└── run.py                     # Interactive HITL terminal runner
+                                 [route_after_fetch]
+                                   ├── failed ──▶ END
+                                   └── ok     ──▶ normalize ──▶ deduplicate ──▶ END
 ```
 
 ---
 
-## 6. How to Run the Interactive Terminal Workflow
+## 2. Adzuna API Registration & Configuration
 
-1. Ensure `.env` contains your `GOOGLE_API_KEY` (and optional `MAX_CLARIFICATION_ATTEMPTS=3`).
-2. Run the interactive CLI:
+1. Register a free developer account at [https://developer.adzuna.com/](https://developer.adzuna.com/) and create an application to obtain an **App ID** and **App Key** (see [https://developer.adzuna.com/docs/search](https://developer.adzuna.com/docs/search)).
+2. Add your credentials to `.env` (never commit `.env`):
+
+```env
+GOOGLE_API_KEY=your_google_api_key_here
+GEMINI_MODEL=gemini-2.5-flash
+
+ADZUNA_APP_ID=your_adzuna_app_id_here
+ADZUNA_APP_KEY=your_adzuna_app_key_here
+ADZUNA_COUNTRY=gb
+ADZUNA_RESULTS_PER_PAGE=20
+ADZUNA_MAX_PAGES=3
+ADZUNA_TIMEOUT_SECONDS=20.0
+```
+
+- `ADZUNA_APP_KEY` is stored as a Pydantic `SecretStr`, never printed in logs or exception messages, and `.env` is excluded via `.gitignore`.
+- `ADZUNA_COUNTRY` is explicit (default `gb`; never guessed silently from user text).
+
+---
+
+## 3. Endpoint, Authentication & Tool Design
+
+- **Endpoint:** `GET https://api.adzuna.com/v1/api/jobs/{country}/search/{page}` (1-based pagination).
+- **Authentication:** Passes `app_id` and `app_key` as query parameters via HTTPX `params=...`. Credentials and query strings are automatically redacted from error text.
+- **Parameter mapping:**
+  - `role` -> `what`
+  - `location` -> `where`
+  - `employment_type` -> mapped only when explicitly supported (`full_time=1`, `part_time=1`, `permanent=1`, `contract=1`).
+- **LangChain `@tool` ([job_search.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/tools/job_search.py)):** `search_adzuna_jobs` uses `@tool` with a Pydantic `JobSearchInput` `args_schema`. The graph invokes `search_adzuna_jobs.invoke(search_params)` deterministically from `fetch_jobs_node` (no autonomous LLM tool-calling loop).
+- **HTTP Client ([adzuna_client.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/tools/adzuna_client.py)):** Uses `httpx.Client` with explicit timeouts and bounded retries only for transient errors (`429`, `5xx`, timeouts, transport errors). Never retries `400`, `401`, `403`, or malformed JSON/schema responses.
+
+---
+
+## 4. Pagination, Normalization & Deduplication
+
+- **Bounded Pagination:** Fetches pages `1..ADZUNA_MAX_PAGES`, stopping early when a page returns `0` results or `len(raw_results) >= total_available`. If page 1 fails, an error is raised and `workflow_status="failed"`. If a later page fails after earlier successes, valid results are preserved and `search_metadata["partial_results"] = True`.
+- **Normalization ([job_normalizer.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/tools/job_normalizer.py) & [job.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/schemas/job.py)):** Converts raw Adzuna items into validated `JobPosting` objects, stripping HTML markup via stdlib `HTMLParser`, collapsing whitespace, normalizing ISO-8601 timestamps to UTC, safely extracting nested `company`/`location`/`category` fields, validating salary bounds (`0 <= salary_min <= salary_max`), and never inventing missing salaries or currencies.
+- **Deduplication:** Deterministic deduplication keeping the first valid posting:
+  - Primary key: `(provider, provider_job_id)`
+  - Fallback key when provider ID is absent: `(normalized_title, normalized_company, normalized_location, created_at_or_redirect_url)`
+  - Distinct jobs sharing identical titles are preserved.
+
+---
+
+## 5. How to Run & Sample Output
 
 ```powershell
 .\.venv\Scripts\python.exe run.py
-# Or pass an initial query directly:
-.\.venv\Scripts\python.exe run.py "Find software jobs in Germany."
+.\.venv\Scripts\python.exe run.py "Find senior Python developer jobs in London"
 ```
 
-### Clarification Examples
+Example summary output when configured:
 
-**Single-turn clarification (missing role):**
 ```text
-User: Find software jobs in Germany.
-Agent (clarification 1/3): Which specific job role in Germany would you like to research?
-User: Python Backend Developer.
-Agent: Request validated. Search parameters prepared.
-```
+Agent: Request validated and real job postings retrieved.
 
-**Multi-cycle clarification (missing both role and location):**
-```text
-User: Find jobs.
-Agent (clarification 1/3): Which specific job role and geographic location (or Remote) would you like me to research?
-User: Data Engineer
-Agent (clarification 2/3): Which city, country, or region (or Remote) should I research for Data Engineer?
-User: Berlin, Germany
-Agent: Request validated. Search parameters prepared.
+=== Search Parameters ===
+{
+  "role": "Python Developer",
+  "location": "London",
+  "experience_level": "Senior"
+}
+
+=== Search Metadata ===
+{
+  "provider": "adzuna",
+  "country": "gb",
+  "total_available": 42,
+  "pages_fetched": 2,
+  "raw_result_count": 40,
+  "unique_result_count": 38,
+  "partial_results": false
+}
+
+=== Retrieved Job Postings (38 unique) ===
+1. Senior Python Developer — Example FinTech Ltd (London)
+   URL: https://www.adzuna.co.uk/jobs/details/123456
 ```
 
 ---
 
-## 7. Testing
+## 6. Testing
 
-Run the full deterministic Pytest suite (Gemini calls mocked; no live API key or network required):
+Run the full deterministic Pytest suite (uses mocked HTTPX transports and mocked Gemini; no live keys or network access required):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
@@ -161,8 +130,9 @@ Run the full deterministic Pytest suite (Gemini calls mocked; no live API key or
 
 ---
 
-## 8. Limitations of In-Memory Checkpointing & Reserved for Stage 4
+## 7. API & Known Limitations
 
-- **Process-bound memory:** `MemorySaver` stores checkpoints in Python process memory only—all active sessions and thread states are lost when the process restarts. Persistent storage (e.g., SQLite/Postgres checkpointers) belongs to later production stages.
-- **No live job retrieval yet:** `prepare_search` builds and validates `search_params` with `job_postings=[]`.
-- **Reserved for Stage 4 (Real Jobs API):** Adzuna API integration via HTTPX, LangChain custom tools, job retrieval, data normalization, deduplication, and API error handling.
+- **Snippet-only descriptions:** Adzuna's public search API commonly returns truncated description snippets rather than full job-post prose; full skill extraction in Stage 5 must account for snippet truncation.
+- **Explicit country configuration:** `ADZUNA_COUNTRY` must match the target market (`gb` for UK, `us`, `de`, etc.); cross-country queries require configuring `ADZUNA_COUNTRY`.
+- **In-memory checkpoints:** `MemorySaver` does not survive process restarts.
+- **Not yet implemented (Stage 5 & Stage 6):** Salary statistics, skills extraction, employer demand rankings, market outlook, final `TalentMarketReport` generation, and Streamlit UI.

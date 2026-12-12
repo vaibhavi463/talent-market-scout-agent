@@ -53,6 +53,9 @@ class AgentState(TypedDict):
     # Validated, structured search parameters passed to job API tools (Stage 4).
     search_params: NotRequired[dict[str, Any]]
 
+    # Retrieval metadata from jobs API (provider, pagination, counts, partial flag).
+    search_metadata: NotRequired[dict[str, Any]]
+
     # Cleaned, deduplicated job postings retrieved from external APIs (Stage 4).
     job_postings: NotRequired[list[dict[str, Any]]]
 
@@ -87,6 +90,7 @@ def create_initial_state(
         "workflow_status": "in_progress",
         "validation_errors": [],
         "search_params": {},
+        "search_metadata": {},
         "job_postings": [],
         "errors": [],
         "final_report": None,
