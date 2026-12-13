@@ -188,6 +188,11 @@ def extract_skills_from_text(text: str) -> list[tuple[str, str]]:
     return found
 
 
+_LOWERCASE_PRESERVED_SKILLS = frozenset(
+    {"dbt", "scikit-learn", "numpy", "pandas", "pytest", "matplotlib", "seaborn", "asyncio"}
+)
+
+
 def canonicalize_skill_label(raw_skill: str, synonym_map: dict[str, str]) -> str:
     """Normalize a skill label using combined built-in and LLM-provided synonym maps."""
     cleaned = " ".join(raw_skill.split()).strip()
@@ -196,6 +201,8 @@ def canonicalize_skill_label(raw_skill: str, synonym_map: dict[str, str]) -> str
         return synonym_map[lowered]
     if lowered in _BUILTIN_SYNONYMS:
         return _BUILTIN_SYNONYMS[lowered]
+    if cleaned and cleaned == lowered and lowered not in _LOWERCASE_PRESERVED_SKILLS:
+        return cleaned.title()
     return cleaned
 
 

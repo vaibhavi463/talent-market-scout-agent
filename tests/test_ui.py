@@ -421,3 +421,48 @@ def test_streamlit_renders_multi_question_hitl_outlook_recommendations_and_confi
     assert any("Talent Market Brief" in h.value for h in at.header)
     assert any("Actionable Recommendations" in m.value for m in at.markdown)
     assert any("confidence" in m.value.lower() for m in at.markdown)
+
+
+def test_streamlit_sidebar_plan_approval_toggle_and_store_preference_display(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Sidebar toggle enables 2nd HITL plan-approval pause and Store preferences surface cleanly."""
+    monkeypatch.setattr(
+        nodes,
+        "_build_request_analyzer",
+        lambda _s: _SequentialGeminiStub(
+            RequestExtractionResult(
+                role="Data Analyst",
+                location="London, UK",
+                currency="USD",
+                work_mode="remote",
+                is_ambiguous=False,
+            )
+        ),
+    )
+    monkeypatch.setattr(
+        job_search,
+        "_create_adzuna_client",
+        lambda _s: _mock_adzuna_jobs([_sample_adzuna_item("p1"), _sample_adzuna_item("p2")]),
+    )
+
+    at = AppTest.from_file(APP_PATH, default_timeout=10)
+    at.run()
+    at.sidebar.text_input(key="user_id").set_value("demo-recruiter")
+    at.sidebar.checkbox(key="enable_plan_approval_pause").set_value(True)
+    at.text_area(key="query_input").set_value("Remote Data Analyst in London, UK in USD")
+    _click_button(at, "Analyze Market")
+    at.run()
+
+    assert not at.exception
+    assert at.session_state["workflow_phase"] == "waiting_for_plan_approval"
+    assert any("Search Plan Approval Required" in w.value for w in at.warning)
+
+    _click_button(at, "Approve & Run Search")
+    at.run()
+
+    assert not at.exception
+    assert at.session_state["workflow_phase"] == "completed"
+    # Rerunning renders the remembered LangGraph Store preferences in the sidebar
+    at.run()
+    assert any("Remembered:" in c.value and "USD" in c.value for c in at.sidebar.caption)

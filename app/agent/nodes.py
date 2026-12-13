@@ -643,6 +643,11 @@ def initialize_node(
         "search_params": dict(raw_params) if isinstance(raw_params, dict) else {},
         "search_plan": dict(raw_plan) if isinstance(raw_plan, dict) else {},
         "plan_approved": False,
+        "pause_for_plan_approval": (
+            state.get("pause_for_plan_approval")
+            if isinstance(state.get("pause_for_plan_approval"), bool)
+            else None
+        ),
         "search_retries": 0,
         "broadening_history": [],
         "pending_tool_calls": [],
@@ -1302,9 +1307,11 @@ def plan_search_node(state: AgentState) -> dict[str, Any]:
 
 
 def route_after_plan(state: AgentState) -> Literal["approve_plan", "fetch_agent"]:
-    """Optionally pause for human plan approval when ENABLE_PLAN_APPROVAL_PAUSE is enabled."""
+    """Optionally pause for human plan approval via per-run flag or ENABLE_PLAN_APPROVAL_PAUSE."""
     settings = get_settings()
-    if settings.enable_plan_approval_pause and not state.get("plan_approved"):
+    override = state.get("pause_for_plan_approval")
+    should_pause = override if isinstance(override, bool) else settings.enable_plan_approval_pause
+    if should_pause and not state.get("plan_approved"):
         return "approve_plan"
     return "fetch_agent"
 

@@ -20,9 +20,9 @@ Out of 185 unique postings analyzed for Data Analyst roles in Bangalore, 11 prov
 
 ## 3. Market Insights (Confidence-Tagged)
 
-- **[High Confidence | n=185] Posting Freshness** (gemini_grounded): Out of 185 dated postings, 123 were posted in the last 14 days, indicating a fresh volume of active opportunities. _(Evidence: N/A; Backed by 185 postings (100.0% coverage) from complete retrieval.)_
-- **[High Confidence | n=185] Top Mentioned Skills** (gemini_grounded): Data Engineering is mentioned in 19 job postings, while ETL is mentioned in 15 job postings out of 185 analyzed postings. _(Evidence: N/A; Backed by 185 postings (100.0% coverage) from complete retrieval.)_
-- **[High Confidence | n=185] Leading Employers** (gemini_grounded): Amazon and Natwest Group lead employer activity with 6 open roles each out of 185 unique postings. _(Evidence: N/A; Backed by 185 postings (100.0% coverage) from complete retrieval.)_
+- **[High Confidence | n=185] Posting Freshness** (gemini_grounded): Out of 185 dated postings, 123 were posted in the last 14 days, indicating a fresh volume of active opportunities. _(Backed by 185 postings (100.0% coverage) from complete retrieval.)_
+- **[High Confidence | n=185] Top Mentioned Skills** (gemini_grounded): Data Engineering is mentioned in 19 job postings, while ETL is mentioned in 15 job postings out of 185 analyzed postings. _(Backed by 185 postings (100.0% coverage) from complete retrieval.)_
+- **[High Confidence | n=185] Leading Employers** (gemini_grounded): Amazon and Natwest Group lead employer activity with 6 open roles each out of 185 unique postings. _(Backed by 185 postings (100.0% coverage) from complete retrieval.)_
 
 ## 4. Salary Analysis
 

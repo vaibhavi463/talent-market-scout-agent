@@ -39,6 +39,7 @@ def init_ui_session_state(session_state: MutableMapping[str, Any]) -> None:
     defaults: dict[str, Any] = {
         "active_thread_id": None,
         "user_id": "default",
+        "enable_plan_approval_pause": None,
         "workflow_result": None,
         "workflow_phase": "idle",
         "is_demo_mode": False,
@@ -141,11 +142,34 @@ def _sync_phase_from_result(
         )
 
 
+def get_saved_user_preferences(
+    target_graph: CompiledStateGraph,
+    user_id: str,
+) -> dict[str, Any]:
+    """Read persisted currency/work_mode preferences for user_id from LangGraph Store."""
+    store = getattr(target_graph, "store", None)
+    clean_uid = user_id.strip() if isinstance(user_id, str) and user_id.strip() else "default"
+    if store is None:
+        return {}
+    try:
+        item = store.get(("user_preferences", clean_uid), "defaults")
+        if item is not None and isinstance(item.value, dict):
+            return {
+                k: v
+                for k, v in item.value.items()
+                if k in {"currency", "work_mode"} and isinstance(v, str) and v.strip()
+            }
+    except Exception:  # noqa: BLE001
+        return {}
+    return {}
+
+
 def submit_new_request(
     session_state: MutableMapping[str, Any],
     user_query: str,
     *,
     user_id: Optional[str] = None,
+    pause_for_plan_approval: Optional[bool] = None,
     target_graph: CompiledStateGraph = default_graph,
     settings: Optional[Settings] = None,
 ) -> bool:
@@ -167,10 +191,21 @@ def submit_new_request(
         else str(session_state.get("user_id") or "default").strip() or "default"
     )
 
+    effective_plan_pause = (
+        pause_for_plan_approval
+        if isinstance(pause_for_plan_approval, bool)
+        else (
+            session_state.get("enable_plan_approval_pause")
+            if isinstance(session_state.get("enable_plan_approval_pause"), bool)
+            else None
+        )
+    )
+
     try:
         thread_id, result = start_workflow(
             user_query=cleaned,
             user_id=active_user_id,
+            pause_for_plan_approval=effective_plan_pause,
             target_graph=target_graph,
         )
     except SessionError as exc:

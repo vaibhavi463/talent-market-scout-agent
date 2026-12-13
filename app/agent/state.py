@@ -77,6 +77,9 @@ class AgentState(TypedDict):
     # Whether the user approved the drafted search plan (used when plan-approval HITL is enabled).
     plan_approved: NotRequired[bool]
 
+    # Optional per-run override for 2nd HITL plan-approval pause (None defers to Settings).
+    pause_for_plan_approval: NotRequired[Optional[bool]]
+
     # Number of search-broadening retries executed by Decision #2 (max configured via settings).
     search_retries: NotRequired[int]
 
@@ -125,6 +128,7 @@ def create_initial_state(
     work_mode: Optional[str] = None,
     currency: Optional[str] = None,
     user_id: str = "default",
+    pause_for_plan_approval: Optional[bool] = None,
 ) -> AgentState:
     """Build a fresh AgentState with isolated container instances per run."""
     return {
@@ -149,6 +153,7 @@ def create_initial_state(
         "search_params": {},
         "search_plan": {},
         "plan_approved": False,
+        "pause_for_plan_approval": pause_for_plan_approval,
         "search_retries": 0,
         "broadening_history": [],
         "tool_calls_log": [],

@@ -258,7 +258,7 @@ Two live end-to-end sample runs generated with real Gemini + Adzuna APIs are com
 
 ## 11. Running Tests
 
-Run the entire deterministic Pytest suite (125 tests covering graph routing, HITL interrupt/resume, Decision #2 broadening, LLM tool calling, 240-posting `Send()` batching, `InMemoryStore` preference recall, Adzuna HTTPX client/backoff, analyzers, and Streamlit `AppTest` — zero live network calls required):
+Run the entire deterministic Pytest suite (127 tests covering graph routing, HITL interrupt/resume, Decision #2 broadening, LLM tool calling, 240-posting `Send()` batching, `InMemoryStore` preference recall, Adzuna HTTPX client/backoff, analyzers, and Streamlit `AppTest` — zero live network calls required):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v

@@ -145,6 +145,7 @@ def start_workflow(
     employment_type: Optional[str] = None,
     work_mode: Optional[str] = None,
     currency: Optional[str] = None,
+    pause_for_plan_approval: Optional[bool] = None,
     target_graph: CompiledStateGraph = graph,
 ) -> tuple[str, dict[str, Any]]:
     """Start a new checkpointed workflow session and return (thread_id, result)."""
@@ -173,6 +174,7 @@ def start_workflow(
         work_mode=work_mode,
         currency=currency,
         user_id=user_id,
+        pause_for_plan_approval=pause_for_plan_approval,
     )
     try:
         result = target_graph.invoke(initial_state, config=config)

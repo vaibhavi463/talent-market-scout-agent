@@ -112,10 +112,15 @@ def export_report_markdown(report: TalentMarketReport) -> str:
     lines.extend(["## 3. Market Insights (Confidence-Tagged)", ""])
     if report.market_insights:
         for item in report.market_insights:
-            evidence = "; ".join(item.supporting_evidence) if item.supporting_evidence else "N/A"
+            meta_parts: list[str] = []
+            if item.supporting_evidence:
+                meta_parts.append(f"Evidence: {'; '.join(item.supporting_evidence)}")
+            if item.confidence_reason:
+                meta_parts.append(item.confidence_reason)
+            suffix = f" _({'; '.join(meta_parts)})_" if meta_parts else ""
             lines.append(
                 f"- **[{item.confidence} Confidence | n={item.posting_count}] {item.title}** "
-                f"({item.source}): {item.insight} _(Evidence: {evidence}; {item.confidence_reason})_"
+                f"({item.source}): {item.insight}{suffix}"
             )
     else:
         lines.append("_No insights available._")

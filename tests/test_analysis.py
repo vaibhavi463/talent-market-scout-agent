@@ -761,3 +761,34 @@ def test_grounded_insights_accept_structural_window_and_percentile_numbers_and_c
     )
     assert "middle 50%" in summary.lower()
     assert insights[0].source == "gemini_grounded"
+
+
+def test_markdown_exporter_omits_evidence_na_and_skill_normalizer_capitalizes_lowercase() -> None:
+    """Markdown omits 'Evidence: N/A' when empty and canonicalize_skill_label title-cases plain words."""
+    from app.analysis.skills_analyzer import canonicalize_skill_label
+    from app.schemas.report import MarketInsight
+
+    assert canonicalize_skill_label("automation", {}) == "Automation"
+    assert canonicalize_skill_label("dbt", {}) == "dbt"
+    assert canonicalize_skill_label("PyTorch", {}) == "PyTorch"
+
+    report = build_market_report(
+        [_posting("1"), _posting("2")],
+        search_params={"role": "Python Developer", "location": "London"},
+        search_metadata={"provider": "adzuna", "raw_result_count": 2, "unique_result_count": 2},
+        use_llm_insights=False,
+    )
+    report.market_insights = [
+        MarketInsight(
+            title="Test Insight",
+            insight="Backed by 2 postings.",
+            confidence="Low",
+            posting_count=2,
+            confidence_reason="Directional only: backed by 2 postings (<5 threshold).",
+            supporting_evidence=[],
+            source="gemini_grounded",
+        )
+    ]
+    md = export_report_markdown(report)
+    assert "Evidence: N/A" not in md
+    assert "Directional only: backed by 2 postings" in md

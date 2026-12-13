@@ -32,6 +32,7 @@ from app.ui.ui_service import (
     EXAMPLE_REQUESTS,
     build_jobs_table_rows,
     derive_workflow_status,
+    get_saved_user_preferences,
     init_ui_session_state,
     load_demo_workflow,
     prepare_report_downloads,
@@ -48,11 +49,13 @@ def get_shared_graph() -> CompiledStateGraph:
     return default_graph
 
 
-def _render_sidebar() -> None:
+def _render_sidebar(shared_graph: CompiledStateGraph) -> None:
     """Render quiet left rail with workspace status, preference profile, examples, and controls."""
     settings = get_settings()
     gemini_ok = settings.has_google_api_key()
     adzuna_ok = settings.has_adzuna_credentials()
+    if st.session_state.get("enable_plan_approval_pause") is None:
+        st.session_state["enable_plan_approval_pause"] = settings.enable_plan_approval_pause
 
     with st.sidebar:
         st.markdown(
@@ -90,11 +93,17 @@ def _render_sidebar() -> None:
 
         st.divider()
         st.subheader("Saved Preferences")
-        st.text_input(
+        active_uid = st.text_input(
             "User Profile ID",
             key="user_id",
             help="Currency and work-mode preferences are remembered across runs via LangGraph Store.",
         )
+        saved_prefs = get_saved_user_preferences(shared_graph, active_uid)
+        if saved_prefs:
+            pref_parts = [f"{k}: {v}" for k, v in saved_prefs.items()]
+            st.caption("Remembered: " + " · ".join(pref_parts))
+        else:
+            st.caption("No saved preferences for this profile yet.")
 
         st.divider()
         st.subheader("Sample Prompts")
@@ -109,6 +118,11 @@ def _render_sidebar() -> None:
 
         st.divider()
         st.subheader("Workspace Controls")
+        st.checkbox(
+            "Pause to review/edit search plan",
+            key="enable_plan_approval_pause",
+            help="Enable the optional 2nd HITL pause to review or edit title variants, lookback days, and currency before querying Adzuna.",
+        )
         if st.button("Load Sample Demo Report", use_container_width=True):
             load_demo_workflow(st.session_state, settings=settings)
 
@@ -195,12 +209,13 @@ def _render_clarification_panel(
                 "max_days_old": int(days_val),
                 "target_currency": (currency_val.strip().upper() or default_currency),
             }
-            submit_clarification_answer(
-                st.session_state,
-                plan_resume,
-                target_graph=shared_graph,
-                settings=get_settings(),
-            )
+            with st.spinner("Fetching live postings, running parallel batch analysis, and writing brief..."):
+                submit_clarification_answer(
+                    st.session_state,
+                    plan_resume,
+                    target_graph=shared_graph,
+                    settings=get_settings(),
+                )
             st.rerun()
         return
 
@@ -239,12 +254,13 @@ def _render_clarification_panel(
         resumed = st.form_submit_button("Submit Clarification", type="primary")
 
     if resumed:
-        submit_clarification_answer(
-            st.session_state,
-            answer,
-            target_graph=shared_graph,
-            settings=get_settings(),
-        )
+        with st.spinner("Resuming workflow, fetching live postings, and analyzing market..."):
+            submit_clarification_answer(
+                st.session_state,
+                answer,
+                target_graph=shared_graph,
+                settings=get_settings(),
+            )
         st.rerun()
 
 
@@ -453,8 +469,14 @@ def _render_results_dashboard(
     st.subheader("Evidence-Backed Market Insights")
     for insight in report.market_insights:
         pill_cls = confidence_pill_class(insight.confidence)
-        evidence = "; ".join(insight.supporting_evidence) if insight.supporting_evidence else "N/A"
         conf_badge = f"{insight.confidence} confidence · n={insight.posting_count}"
+        ev_parts: list[str] = []
+        if insight.supporting_evidence:
+            ev_parts.append(f"Evidence: {'; '.join(insight.supporting_evidence)}")
+        if insight.confidence_reason:
+            ev_parts.append(insight.confidence_reason)
+        ev_line = "  |  ".join(ev_parts)
+        ev_html = f'<div class="ed-insight-ev">{escape(ev_line)}</div>' if ev_line else ""
         st.markdown(
             f'<div class="ed-insight-item">'
             f'<div class="ed-insight-head">'
@@ -465,9 +487,7 @@ def _render_results_dashboard(
             f"</span>"
             f"</div>"
             f'<div class="ed-insight-body">{escape(insight.insight)}</div>'
-            f'<div class="ed-insight-ev">Evidence: {escape(evidence)}'
-            f'{f"  |  {escape(insight.confidence_reason)}" if insight.confidence_reason else ""}'
-            f"</div>"
+            f"{ev_html}"
             f"</div>",
             unsafe_allow_html=True,
         )
@@ -561,7 +581,7 @@ def main() -> None:
     shared_graph = get_shared_graph()
     settings = get_settings()
 
-    _render_sidebar()
+    _render_sidebar(shared_graph)
 
     # Editorial Masthead
     st.markdown('<div class="ed-eyebrow">Talent Market Intelligence</div>', unsafe_allow_html=True)
@@ -584,12 +604,13 @@ def main() -> None:
         submitted = st.form_submit_button("Analyze Market", type="primary")
 
     if submitted:
-        submit_new_request(
-            st.session_state,
-            user_query,
-            target_graph=shared_graph,
-            settings=settings,
-        )
+        with st.spinner("Analyzing hiring request and scouting live job market..."):
+            submit_new_request(
+                st.session_state,
+                user_query,
+                target_graph=shared_graph,
+                settings=settings,
+            )
 
     result = st.session_state.get("workflow_result")
     _render_workflow_status(result)
