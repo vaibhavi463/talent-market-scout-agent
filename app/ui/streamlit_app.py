@@ -1,5 +1,6 @@
-"""Streamlit web application for the Talent Market Scout Agent."""
+"""Editorial light-mode Streamlit application for the Talent Market Scout Agent."""
 
+from html import escape
 from pathlib import Path
 import sys
 from typing import Any
@@ -17,6 +18,16 @@ from app.agent.graph import graph as default_graph
 from app.agent.session import extract_interrupt_payload
 from app.core.config import get_settings
 from app.schemas.report import TalentMarketReport
+from app.ui.theme import (
+    EDITORIAL_LIGHT_CSS,
+    build_horizontal_bar_chart,
+    confidence_pill_class,
+    render_compensation_band_html,
+    render_idle_guide_html,
+    render_recommendations_html,
+    render_stepper_html,
+    render_summary_panel_html,
+)
 from app.ui.ui_service import (
     EXAMPLE_REQUESTS,
     build_jobs_table_rows,
@@ -38,85 +49,95 @@ def get_shared_graph() -> CompiledStateGraph:
 
 
 def _render_sidebar() -> None:
-    """Render environment status, memory user profile, examples, demo mode, and session controls."""
+    """Render quiet left rail with workspace status, preference profile, examples, and controls."""
     settings = get_settings()
+    gemini_ok = settings.has_google_api_key()
+    adzuna_ok = settings.has_adzuna_credentials()
 
     with st.sidebar:
-        st.header("Configuration Status")
-        st.write(
-            f"**Gemini API:** {'Configured' if settings.has_google_api_key() else 'Missing'}"
+        st.markdown(
+            '<div class="ed-rail-brand">'
+            '<div class="ed-rail-brand-title">Talent Market Scout</div>'
+            '<div class="ed-rail-brand-sub">Hiring Intelligence Workbench</div>'
+            "</div>",
+            unsafe_allow_html=True,
         )
-        st.write(f"**Primary Model:** `{settings.gemini_model}`")
-        st.write(
-            f"**Adzuna API:** {'Configured' if settings.has_adzuna_credentials() else 'Missing'}"
-        )
-        st.write(f"**Fallback Country:** `{settings.adzuna_country}` (auto-resolved from location)")
-        st.write(f"**Max Clarifications:** `{settings.max_clarification_attempts}`")
-        st.write(f"**Min Postings / Retries:** `{settings.min_postings_threshold}` / `{settings.max_search_retries}`")
 
-        if not settings.has_google_api_key() or not settings.has_adzuna_credentials():
+        st.header("System Status")
+        st.markdown(
+            f'<div class="ed-status-list">'
+            f'<div class="ed-status-row"><span>Gemini LLM</span>'
+            f'<span class="ed-status-val"><span class="ed-dot {"ed-dot-ok" if gemini_ok else "ed-dot-warn"}"></span>'
+            f'{"Connected" if gemini_ok else "Missing key"}</span></div>'
+            f'<div class="ed-status-row"><span>Adzuna Jobs API</span>'
+            f'<span class="ed-status-val"><span class="ed-dot {"ed-dot-ok" if adzuna_ok else "ed-dot-warn"}"></span>'
+            f'{"Connected" if adzuna_ok else "Missing keys"}</span></div>'
+            f'<div class="ed-status-row"><span>Model</span>'
+            f'<span class="ed-status-val">{escape(settings.gemini_model)}</span></div>'
+            f'<div class="ed-status-row"><span>Fallback Market</span>'
+            f'<span class="ed-status-val">{escape(settings.adzuna_country.upper())} (auto)</span></div>'
+            f'<div class="ed-status-row"><span>Broadening Cap</span>'
+            f'<span class="ed-status-val">{settings.min_postings_threshold} min / {settings.max_search_retries} retries</span></div>'
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+
+        if not gemini_ok or not adzuna_ok:
             st.info(
                 "Add `GOOGLE_API_KEY`, `ADZUNA_APP_ID`, and `ADZUNA_APP_KEY` to `.env` "
-                "for live searches, or preview Sample Demo Mode below."
+                "for live searches, or load the offline demo fixture below."
             )
 
         st.divider()
-        st.subheader("Preference Memory (LangGraph Store)")
+        st.subheader("Saved Preferences")
         st.text_input(
             "User Profile ID",
             key="user_id",
-            help="Preferences like currency and work mode are remembered per User Profile ID across sessions.",
+            help="Currency and work-mode preferences are remembered across runs via LangGraph Store.",
         )
 
         st.divider()
-        st.subheader("Example Requests")
+        st.subheader("Sample Prompts")
         selected_example = st.selectbox(
-            "Choose an example prompt",
+            "Select a sample brief request",
             options=EXAMPLE_REQUESTS,
             key="example_selector",
+            label_visibility="collapsed",
         )
-        if st.button("Use Example Prompt"):
+        if st.button("Use Example Prompt", use_container_width=True):
             st.session_state["query_input"] = selected_example
 
         st.divider()
-        st.subheader("Demo & Session")
-        if st.button("Load Sample Demo Report"):
+        st.subheader("Workspace Controls")
+        if st.button("Load Sample Demo Report", use_container_width=True):
             load_demo_workflow(st.session_state, settings=settings)
 
-        if st.button("Reset Session"):
+        if st.button("Reset Session", use_container_width=True):
             reset_ui_session_state(st.session_state)
 
         st.caption(
-            "In-memory checkpointing (`MemorySaver`) and cross-session memory (`InMemoryStore`) "
-            "preserve state during this server process and do not persist across restarts."
+            "Checkpoints (`MemorySaver`) and preference memory (`InMemoryStore`) remain active "
+            "for this server process."
         )
 
 
 def _render_workflow_status(result: dict[str, Any] | None) -> None:
-    """Display honest workflow status and state-derived step checklist."""
-    status_info = derive_workflow_status(
-        result,
-        phase=st.session_state.get("workflow_phase", "idle"),
-        is_demo=bool(st.session_state.get("is_demo_mode", False)),
-    )
-    st.subheader("Workflow Status")
-    st.write(f"**Status:** {status_info['label']}")
+    """Display quiet horizontal workflow progress stepper derived strictly from graph state."""
+    phase = st.session_state.get("workflow_phase", "idle")
+    is_demo = bool(st.session_state.get("is_demo_mode", False))
+    if not isinstance(result, dict) or phase == "idle":
+        return
 
+    status_info = derive_workflow_status(result, phase=phase, is_demo=is_demo)
     active_tid = st.session_state.get("active_thread_id")
-    if active_tid:
-        st.caption(f"Session Thread ID: `{active_tid}`")
-
-    steps = status_info.get("steps") or []
-    if steps:
-        icon_map = {
-            "done": "[Done]",
-            "active": "[Waiting]",
-            "failed": "[Failed]",
-            "skipped": "[Skipped]",
-            "pending": "[Pending]",
-        }
-        for step_label, step_state in steps:
-            st.write(f"- {icon_map.get(step_state, '[ ]')} {step_label}")
+    st.markdown(
+        render_stepper_html(
+            label=status_info["label"],
+            steps=status_info.get("steps") or [],
+            thread_id=active_tid,
+        ),
+        unsafe_allow_html=True,
+    )
 
 
 def _render_clarification_panel(
@@ -129,22 +150,54 @@ def _render_clarification_panel(
 
     if interrupt_type == "plan_approval":
         st.warning("Search Plan Approval Required")
-        st.write(payload.get("question") or "Review the drafted search plan before fetching jobs.")
-        if payload.get("search_plan"):
-            st.json(payload["search_plan"])
+        st.write(
+            payload.get("question")
+            or "Review or adjust the drafted search plan before querying Adzuna."
+        )
+        plan = dict(payload.get("search_plan") or {})
+        if plan:
+            st.json(plan)
+
+        default_variants = ", ".join(plan.get("title_variants") or [])
+        default_days = int(plan.get("max_days_old") or 30)
+        default_currency = str(plan.get("target_currency") or "USD")
 
         with st.form("plan_approval_form", clear_on_submit=True):
-            decision = st.text_input(
-                "Reply 'approve' to continue",
-                value="approve",
-                key="plan_approval_widget_input",
-            )
+            col_a, col_b, col_c = st.columns([3, 1, 1])
+            with col_a:
+                variants_text = st.text_input(
+                    "Title variants (comma-separated, up to 4)",
+                    value=default_variants,
+                    key="plan_approval_variants_input",
+                )
+            with col_b:
+                days_val = st.number_input(
+                    "Lookback (days)",
+                    min_value=1,
+                    max_value=365,
+                    value=default_days,
+                    step=5,
+                    key="plan_approval_days_input",
+                )
+            with col_c:
+                currency_val = st.text_input(
+                    "Currency (ISO)",
+                    value=default_currency,
+                    max_chars=3,
+                    key="plan_approval_currency_input",
+                )
             approved = st.form_submit_button("Approve & Run Search", type="primary")
 
         if approved:
+            edited_variants = [v.strip() for v in variants_text.split(",") if v.strip()][:4]
+            plan_resume: dict[str, Any] = {
+                "title_variants": edited_variants or (plan.get("title_variants") or []),
+                "max_days_old": int(days_val),
+                "target_currency": (currency_val.strip().upper() or default_currency),
+            }
             submit_clarification_answer(
                 st.session_state,
-                decision or "approve",
+                plan_resume,
                 target_graph=shared_graph,
                 settings=get_settings(),
             )
@@ -161,9 +214,9 @@ def _render_clarification_panel(
 
     st.warning(f"Clarification Needed (Attempt {attempt} of {max_attempts})")
     if len(questions) == 1:
-        st.write(f"**Agent Question:** {questions[0]}")
+        st.markdown(f"**Question:** {questions[0]}")
     else:
-        st.write("**Agent Questions:**")
+        st.markdown("**Please clarify before searching:**")
         for idx, q in enumerate(questions, start=1):
             st.markdown(f"{idx}. {q}")
 
@@ -173,13 +226,13 @@ def _render_clarification_panel(
     if payload.get("current_location"):
         meta_parts.append(f"Current location: `{payload['current_location']}`")
     if missing_fields:
-        meta_parts.append(f"Needs clarification: `{', '.join(missing_fields)}`")
+        meta_parts.append(f"Pending: `{', '.join(missing_fields)}`")
     if meta_parts:
-        st.caption(" | ".join(meta_parts))
+        st.caption("  ·  ".join(meta_parts))
 
     with st.form("clarification_form", clear_on_submit=True):
         answer = st.text_input(
-            "Your clarification answer",
+            "Your response",
             key="clarification_widget_input",
             placeholder="e.g., Software Engineer in Austin, Texas, USD",
         )
@@ -201,117 +254,127 @@ def _render_results_dashboard(
     *,
     is_demo: bool,
 ) -> None:
-    """Render all structured market brief sections, confidence tags, Run Notes, and downloads."""
+    """Render the editorial Talent Market Brief dashboard and export controls."""
     if is_demo:
         st.warning(
             "Sample Demo Fixture Mode: Displayed postings and metrics come from "
             "offline fixture data, not a live Adzuna search or Gemini analysis."
         )
 
-    st.divider()
     st.header("Talent Market Brief")
 
-    # 1. Executive Summary + Hiring Outlook + Recommendations
-    st.subheader("1. Executive Summary & Hiring Outlook")
-    st.write(report.market_summary)
-
-    out_col, rec_col = st.columns([1, 2])
-    with out_col:
-        if report.outlook is not None:
-            rating = report.outlook.rating
-            badge = (
-                "🟢 Favourable"
-                if rating == "Favourable"
-                else ("🟡 Competitive" if rating == "Competitive" else "🔴 Hard to fill")
-            )
-            st.metric("Hiring Outlook", badge)
-            st.caption(report.outlook.reason)
-        else:
-            st.write(f"**Hiring Outlook:** {report.hiring_outlook}")
-
-    with rec_col:
-        if report.recommendations is not None:
-            rec = report.recommendations
-            st.markdown("**Actionable Recommendations**")
-            st.markdown(f"- **Suggested Job Title:** {rec.suggested_job_title}")
-            st.markdown(f"- **Suggested Salary Band:** {rec.salary_band}")
-            if rec.top_skills_to_lead_with:
-                st.markdown(
-                    f"- **Top Skills for JD:** {', '.join(rec.top_skills_to_lead_with)}"
-                )
-            if rec.rationale:
-                st.caption(rec.rationale)
-
-    # 2. Search Overview & Data Quality
-    st.subheader("2. Search Overview & Data Quality")
-    dq = report.data_quality
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Role", report.role or "Unspecified")
-    col2.metric("Location", report.location or "Unspecified")
-    col3.metric("Unique Postings", report.job_count)
-    col4.metric("Pay Disclosure Rate", f"{report.salary_analysis.pay_disclosure_rate_pct:.1f}%")
-
-    st.caption(
-        f"Search parameters: `{report.search_parameters}` | "
-        f"Total retrieved: {dq.total_retrieved_postings} | "
-        f"With salary: {dq.postings_with_salary} | "
-        f"With descriptions: {dq.postings_with_descriptions} | "
-        f"With employer names: {dq.postings_with_employer}"
+    # Brief metadata strip
+    role_disp = report.role or "Unspecified Role"
+    loc_disp = report.location or "Unspecified Location"
+    gen_at = (report.report_generated_at or "N/A").replace("T", " ").replace("Z", " UTC")
+    st.markdown(
+        f'<div class="ed-brief-meta">'
+        f'<span>Role: <strong>{escape(role_disp)}</strong></span>'
+        f'<span>Market: <strong>{escape(loc_disp)}</strong></span>'
+        f'<span>Source: <strong>{escape(report.provider.upper())}</strong></span>'
+        f'<span>Snapshot: <strong>{escape(gen_at)}</strong></span>'
+        f"</div>",
+        unsafe_allow_html=True,
     )
+
+    # Top North-Star KPI Row (4 flat hairline metrics with tabular numerals)
+    dq = report.data_quality
+    sa = report.salary_analysis
+    sal = report.salary_statistics
+    hd = report.hiring_demand
+    rec = hd.recency
+
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Unique Postings", f"{report.job_count:,}")
+    if sal.status == "available" and sal.median_salary is not None:
+        curr = sal.currency or ""
+        k2.metric("Median Annual Pay", f"{curr} {sal.median_salary:,.0f}".strip())
+    else:
+        k2.metric("Median Annual Pay", "Insufficient")
+    k3.metric("Explicit Pay Disclosure", f"{sa.pay_disclosure_rate_pct:.1f}%")
+    if rec is not None and rec.median_posting_age_days is not None:
+        k4.metric("Median Posting Age", f"{rec.median_posting_age_days:.1f} d")
+    else:
+        k4.metric("Named Employers", f"{report.employer_demand.unique_employers:,}")
+
     if dq.partial_results:
         st.warning(
             "Partial retrieval: an upstream API page failed after earlier pages succeeded."
         )
 
-    # 3. Salary Analysis (Median + Middle 50% P25-P75 + Disclosure Rate)
-    st.subheader("3. Salary Analysis")
-    sal = report.salary_statistics
-    st.write(report.salary_analysis.summary_note)
+    # Section 1: Executive Summary & Actionable Recommendations (Editorial 2-column split)
+    st.subheader("Executive Brief & Recommendations")
+    sum_col, rec_col = st.columns([1.25, 1.0], gap="medium")
+    with sum_col:
+        st.markdown(
+            render_summary_panel_html(
+                summary=report.market_summary,
+                outlook=report.outlook,
+                fallback_outlook=report.hiring_outlook,
+            ),
+            unsafe_allow_html=True,
+        )
+    with rec_col:
+        if report.recommendations is not None:
+            st.markdown(
+                render_recommendations_html(report.recommendations),
+                unsafe_allow_html=True,
+            )
+
+    # Section 2: Compensation Intelligence (Levels.fyi-style Range Bar + Cohort Table)
+    st.subheader("Compensation Distribution")
+    explicit_cnt = (
+        sa.explicit_salary_postings
+        if (sa.explicit_salary_postings or sa.predicted_salary_postings)
+        else sa.postings_with_salary
+    )
     if sal.status == "available" and sal.min_salary is not None:
-        sc1, sc2, sc3, sc4, sc5 = st.columns(5)
-        sc1.metric("Sample Size (n)", sal.sample_size)
-        sc2.metric("P25", f"{sal.p25_salary:,.0f}" if sal.p25_salary is not None else "N/A")
-        sc3.metric("Median", f"{sal.median_salary:,.0f}" if sal.median_salary is not None else "N/A")
-        sc4.metric("P75", f"{sal.p75_salary:,.0f}" if sal.p75_salary is not None else "N/A")
-        sc5.metric("Min – Max", f"{sal.min_salary:,.0f} – {sal.max_salary:,.0f}")
-        st.caption(
-            f"Currency: `{sal.currency or 'Unspecified'}` | "
-            f"Pay period: `{sal.salary_period or 'unspecified'}` | "
-            f"Mean: `{f'{sal.mean_salary:,.0f}' if sal.mean_salary is not None else 'N/A'}` | "
-            f"Predicted flag: `{sal.is_predicted}`"
+        st.markdown(
+            render_compensation_band_html(
+                sal=sal,
+                disclosure_pct=sa.pay_disclosure_rate_pct,
+                explicit_count=explicit_cnt,
+                total_postings=sa.total_postings,
+                predicted_count=sa.predicted_salary_postings,
+            ),
+            unsafe_allow_html=True,
         )
     else:
         st.info(
             "Comparable salary statistics are unavailable due to missing or insufficient salary disclosures."
         )
 
-    if report.salary_analysis.conversion_assumptions:
-        with st.expander("Salary Normalization & Conversion Assumptions"):
-            for note in report.salary_analysis.conversion_assumptions:
-                st.markdown(f"- {note}")
-
-    if report.salary_analysis.cohorts:
+    if sa.cohorts:
         cohort_rows = [
             {
                 "Currency": c.currency or "Unspecified",
                 "Period": c.salary_period or "unspecified",
-                "Predicted": str(c.is_predicted) if c.is_predicted is not None else "Unspecified",
-                "Sample Size": c.sample_size,
+                "Type": (
+                    "Provider Estimate"
+                    if c.is_predicted is True
+                    else ("Explicit Pay" if c.is_predicted is False else "Unspecified")
+                ),
+                "Sample (n)": c.sample_size,
                 "Status": c.status,
-                "P25": c.p25_salary,
-                "Median": c.median_salary,
-                "P75": c.p75_salary,
-                "Min": c.min_salary,
-                "Max": c.max_salary,
+                "Min": f"{c.min_salary:,.0f}" if c.min_salary is not None else "—",
+                "P25": f"{c.p25_salary:,.0f}" if c.p25_salary is not None else "—",
+                "Median": f"{c.median_salary:,.0f}" if c.median_salary is not None else "—",
+                "P75": f"{c.p75_salary:,.0f}" if c.p75_salary is not None else "—",
+                "Max": f"{c.max_salary:,.0f}" if c.max_salary is not None else "—",
             }
-            for c in report.salary_analysis.cohorts
+            for c in sa.cohorts
         ]
-        st.dataframe(pd.DataFrame(cohort_rows), hide_index=True)
+        st.dataframe(pd.DataFrame(cohort_rows), hide_index=True, use_container_width=True)
 
-    # 4. Skills & 5. Employers
-    left_col, right_col = st.columns(2)
+    if sa.conversion_assumptions:
+        with st.expander("Compensation Methodology & Normalization Notes"):
+            for note in sa.conversion_assumptions:
+                st.markdown(f"- {note}")
+
+    # Section 3: Skills & Hiring Employers (Clean Editorial Altair Bars)
+    left_col, right_col = st.columns(2, gap="large")
     with left_col:
-        st.subheader("4. Skills Mentioned")
+        st.subheader("Most Requested Skills")
         st.caption(report.skill_demand.methodology_note)
         if report.top_skills:
             skills_df = pd.DataFrame(
@@ -325,13 +388,24 @@ def _render_results_dashboard(
                     for s in report.top_skills
                 ]
             )
-            st.bar_chart(skills_df.set_index("Skill")["Mentions"])
-            st.dataframe(skills_df, hide_index=True)
+            st.altair_chart(
+                build_horizontal_bar_chart(
+                    skills_df,
+                    label_col="Skill",
+                    value_col="Mentions",
+                    share_col="Share (%)",
+                    bar_color="#1B4332",
+                ),
+                use_container_width=True,
+                theme=None,
+            )
+            with st.expander("View Full Skills Table"):
+                st.dataframe(skills_df, hide_index=True, use_container_width=True)
         else:
             st.info("No skill mentions detected in available posting titles or descriptions.")
 
     with right_col:
-        st.subheader("5. Employer Activity")
+        st.subheader("Leading Hiring Employers")
         st.caption(report.employer_demand.methodology_note)
         if report.top_employers:
             emp_df = pd.DataFrame(
@@ -344,108 +418,144 @@ def _render_results_dashboard(
                     for e in report.top_employers
                 ]
             )
-            st.bar_chart(emp_df.set_index("Employer")["Open Roles"])
-            st.dataframe(emp_df, hide_index=True)
+            st.altair_chart(
+                build_horizontal_bar_chart(
+                    emp_df,
+                    label_col="Employer",
+                    value_col="Open Roles",
+                    share_col="Share (%)",
+                    bar_color="#3A5A50",
+                ),
+                use_container_width=True,
+                theme=None,
+            )
+            with st.expander("View Full Employers Table"):
+                st.dataframe(emp_df, hide_index=True, use_container_width=True)
         else:
             st.info("No named employers available in retrieved postings.")
 
-    # 6. Hiring Demand & Posting Recency
-    st.subheader("6. Hiring Demand & Posting Recency")
-    hd = report.hiring_demand
-    st.write(hd.demand_outlook)
-    dc1, dc2, dc3, dc4 = st.columns(4)
-    dc1.metric("Unique Retrieved", hd.unique_retrieved_postings)
-    dc2.metric(
+    # Section 4: Demand Freshness & Seniority Mix
+    st.subheader("Hiring Demand & Posting Freshness")
+    d1, d2, d3, d4 = st.columns(4)
+    d1.metric("Unique Retrieved", f"{hd.unique_retrieved_postings:,}")
+    d2.metric(
         "Provider Total",
-        hd.reported_total_available if hd.reported_total_available is not None else "Not reported",
+        f"{hd.reported_total_available:,}"
+        if hd.reported_total_available is not None
+        else "Not reported",
     )
-    if hd.recency is not None:
-        dc3.metric("Posted Last 7d", hd.recency.posted_last_7_days)
-        dc4.metric(
-            "Median Age (days)",
-            f"{hd.recency.median_posting_age_days:.1f}"
-            if hd.recency.median_posting_age_days is not None
-            else "N/A",
-        )
-        st.caption(hd.recency.recency_summary)
-    else:
-        dc3.metric("Posted Last 7d", "N/A")
-        dc4.metric("Median Age (days)", "N/A")
+    d3.metric("Posted Last 7d", f"{rec.posted_last_7_days:,}" if rec is not None else "N/A")
+    d4.metric("Posted Last 14d", f"{rec.posted_last_14_days:,}" if rec is not None else "N/A")
+    if rec is not None:
+        st.caption(f"{rec.recency_summary}  ·  {hd.demand_outlook}")
 
-    # 7. Confidence-Tagged Market Insights & Limitations
-    st.subheader("7. Confidence-Tagged Insights & Limitations")
+    # Section 5: Confidence-Tagged Insights Ledger
+    st.subheader("Evidence-Backed Market Insights")
     for insight in report.market_insights:
-        conf_tag = f"[{insight.confidence} confidence | n={insight.posting_count}]"
+        pill_cls = confidence_pill_class(insight.confidence)
         evidence = "; ".join(insight.supporting_evidence) if insight.supporting_evidence else "N/A"
+        conf_badge = f"{insight.confidence} confidence · n={insight.posting_count}"
         st.markdown(
-            f"- **{insight.title}** `{conf_tag}` (`{insight.source}`): {insight.insight} "
-            f"*(Evidence: {evidence})*"
+            f'<div class="ed-insight-item">'
+            f'<div class="ed-insight-head">'
+            f'<span class="ed-insight-title">{escape(insight.title)}</span>'
+            f'<span>'
+            f'<span class="ed-pill {pill_cls}">{escape(conf_badge)}</span> '
+            f'<span class="ed-pill ed-pill-neutral">{escape(insight.source)}</span>'
+            f"</span>"
+            f"</div>"
+            f'<div class="ed-insight-body">{escape(insight.insight)}</div>'
+            f'<div class="ed-insight-ev">Evidence: {escape(evidence)}'
+            f'{f"  |  {escape(insight.confidence_reason)}" if insight.confidence_reason else ""}'
+            f"</div>"
+            f"</div>",
+            unsafe_allow_html=True,
         )
 
-    st.markdown("**Caveats & Limitations**")
-    for lim in report.limitations or report.data_limitations:
-        st.markdown(f"- {lim}")
+    # Section 6: Run Notes, Caveats & Source Postings (Structured Tabs / Expanders)
+    st.subheader("Run Notes, Audit Trail & Source Postings")
+    tab_notes, tab_jobs = st.tabs(["Run Notes & Limitations", f"Source Postings ({report.job_count})"])
 
-    # 8. Run Notes (Q&A, Retries, Tool Calls, Batches, Assumptions, Store Memory)
-    if report.run_notes is not None:
-        rn = report.run_notes
-        with st.expander("8. Run Notes, Clarification Q&A & Telemetry", expanded=False):
-            st.write(
-                f"**Postings:** {rn.postings_fetched} fetched → {rn.postings_deduplicated} deduplicated → "
-                f"{rn.postings_analyzed} analyzed | **Tool calls:** {rn.tool_calls_count} | "
-                f"**Search retries:** {rn.search_retries} | **Parallel batches:** {rn.batches_processed}"
+    with tab_notes:
+        if report.run_notes is not None:
+            rn = report.run_notes
+            irrel_part = (
+                f" ({rn.postings_filtered_irrelevant} irrelevant filtered)"
+                if rn.postings_filtered_irrelevant > 0
+                else ""
             )
-            st.caption(f"Confidence thresholds: {rn.confidence_thresholds}")
+            st.markdown(
+                f"**Pipeline Telemetry:** `{rn.postings_fetched}` fetched → "
+                f"`{rn.postings_deduplicated}` deduplicated → "
+                f"`{rn.postings_analyzed}` relevant analyzed{irrel_part}  ·  "
+                f"**Tool calls:** `{rn.tool_calls_count}`  ·  "
+                f"**Broadening retries:** `{rn.search_retries}`  ·  "
+                f"**Parallel batches:** `{rn.batches_processed}`"
+            )
             if rn.recalled_preferences:
-                st.write(f"**Recalled Store Preferences:** `{rn.recalled_preferences}`")
+                st.markdown(f"**Recalled Store Preferences:** `{rn.recalled_preferences}`")
             if rn.questions_and_answers:
-                st.markdown("**Clarification Q&A History**")
+                st.markdown("**Clarification Q&A Transcript**")
                 for qa in rn.questions_and_answers:
                     st.markdown(
-                        f"- Attempt {qa.attempt}: Q: `{' | '.join(qa.questions)}` → A: `{qa.answer}`"
+                        f"- Round {qa.attempt}: Q: `{' | '.join(qa.questions)}` → A: `{qa.answer}`"
                     )
             if rn.broadening_applied:
                 st.markdown("**Search Broadening Log**")
                 for item in rn.broadening_applied:
                     st.markdown(f"- {item}")
             if rn.assumptions:
-                st.markdown("**Assumptions & Notes**")
+                st.markdown("**Methodology Assumptions**")
                 for note in rn.assumptions:
                     st.markdown(f"- {note}")
+            st.markdown("**Confidence Thresholds**")
+            for level, desc in rn.confidence_thresholds.items():
+                st.markdown(f"- **{level}:** {desc}")
 
-    # 9. Retrieved Job Postings
-    st.subheader("9. Retrieved Job Postings")
-    job_rows = build_jobs_table_rows(result.get("job_postings"))
-    if job_rows:
-        st.dataframe(
-            pd.DataFrame(job_rows),
-            hide_index=True,
-            column_config={"Source": st.column_config.LinkColumn("Source URL")},
-        )
-    else:
-        st.info("Zero job postings were retrieved for this query.")
+        st.markdown("**Limitations**")
+        for lim in report.limitations or report.data_limitations:
+            st.markdown(f"- {lim}")
 
-    # 10. Report Downloads
-    st.subheader("10. Download Brief")
+    with tab_jobs:
+        job_rows = build_jobs_table_rows(result.get("job_postings"))
+        if job_rows:
+            st.dataframe(
+                pd.DataFrame(job_rows),
+                hide_index=True,
+                use_container_width=True,
+                column_config={"Source": st.column_config.LinkColumn("Source URL")},
+            )
+        else:
+            st.info("Zero job postings were retrieved for this query.")
+
+    # Section 7: Brief Downloads
+    st.subheader("Export Brief")
     downloads = prepare_report_downloads(report, is_demo=is_demo)
-    dl_col1, dl_col2 = st.columns(2)
+    dl_col1, dl_col2, _spacer = st.columns([1, 1, 2])
     dl_col1.download_button(
         label="Download JSON Report",
         data=downloads["json_data"],
         file_name=downloads["json_filename"],
         mime="application/json",
+        use_container_width=True,
     )
     dl_col2.download_button(
         label="Download Markdown Report",
         data=downloads["markdown_data"],
         file_name=downloads["markdown_filename"],
         mime="text/markdown",
+        use_container_width=True,
     )
 
 
 def main() -> None:
-    """Render the Talent Market Scout Agent Streamlit application."""
-    st.set_page_config(page_title="Talent Market Scout Agent", layout="wide")
+    """Render the editorial light-mode Talent Market Scout Agent Streamlit application."""
+    st.set_page_config(
+        page_title="Talent Market Scout Agent",
+        layout="wide",
+        initial_sidebar_state="expanded",
+    )
+    st.markdown(EDITORIAL_LIGHT_CSS, unsafe_allow_html=True)
     init_ui_session_state(st.session_state)
 
     shared_graph = get_shared_graph()
@@ -453,20 +563,23 @@ def main() -> None:
 
     _render_sidebar()
 
+    # Editorial Masthead
+    st.markdown('<div class="ed-eyebrow">Talent Market Intelligence</div>', unsafe_allow_html=True)
     st.title("Talent Market Scout Agent")
-    st.write(
-        "Generate grounded hiring market briefs with live Adzuna postings, HITL clarification, "
-        "search broadening, parallel batched Gemini analysis, and structured JSON/Markdown exports."
+    st.markdown(
+        '<div class="ed-subtitle">'
+        "Turn a hiring request into an evidence-backed market brief: active volume, "
+        "annualized compensation bands, requested skills, employer competition, and hiring outlook."
+        "</div>",
+        unsafe_allow_html=True,
     )
 
     with st.form("request_form"):
         user_query = st.text_area(
-            "Natural-language hiring market request",
+            "Hiring request (role, location, and optional seniority, work mode, or currency)",
             key="query_input",
-            height=90,
-            placeholder=(
-                "e.g., Data Analyst, Bangalore  |  or  |  Engineer, Texas"
-            ),
+            height=88,
+            placeholder="e.g., Data Analyst, Bangalore   |   or   |   Engineer, Texas",
         )
         submitted = st.form_submit_button("Analyze Market", type="primary")
 
@@ -500,6 +613,8 @@ def main() -> None:
             result,
             is_demo=bool(st.session_state.get("is_demo_mode", False)),
         )
+    elif st.session_state.get("workflow_phase", "idle") == "idle" and not st.session_state.get("last_error"):
+        st.markdown(render_idle_guide_html(), unsafe_allow_html=True)
 
 
 if __name__ == "__main__":
