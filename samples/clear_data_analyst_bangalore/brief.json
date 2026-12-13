@@ -1,5 +1,5 @@
 {
-  "report_generated_at": "2026-12-13T10:31:20Z",
+  "report_generated_at": "2026-12-13T11:59:22Z",
   "role": "Data Analyst",
   "location": "Bangalore",
   "search_parameters": {
@@ -21,102 +21,80 @@
     "employment_type": null,
     "work_mode": null,
     "target_currency": "INR",
-    "rationale": "Gathering a robust sample of Data Analyst job postings in Bangalore within a 30-day window to analyze market compensation and demand trends in INR."
+    "rationale": "Targeting Data Analyst roles in Bangalore using relevant title variants to gather a robust sample of postings in INR."
   },
   "provider": "adzuna",
   "retrieval_metadata": {
     "provider": "adzuna",
     "country": "in",
-    "total_available": 201,
-    "pages_fetched": 5,
-    "raw_result_count": 201,
+    "total_available": 199,
+    "pages_fetched": 4,
+    "raw_result_count": 199,
     "partial_results": false,
     "search_retries": 0,
-    "unique_result_count": 201
+    "unique_result_count": 199
   },
-  "market_summary": "Analyzed 185 unique postings for Data Analyst in Bangalore. Pay disclosed on 11 of 185 postings (5.9%). Primary cohort (n=11, INR annual): median 1,450,000, middle 50% 1,175,000–1,900,000. Hiring outlook is Competitive: 185 active postings spread across 120 employers (pay disclosed on 5.9%), meaning competitive pay and clear skill positioning matter.",
+  "market_summary": "Out of 185 unique postings analyzed for Data Analyst roles in Bangalore, 11 provided explicit salary disclosures resulting in an annual median of 1,450,000 INR and a middle 50% range of 1,175,000 to 1,775,000 INR. Leading skills mentioned across job postings include Data Engineering, ETL, and Artificial Intelligence.",
   "job_count": 185,
   "market_insights": [
     {
-      "title": "Demand Volume & Posting Freshness",
-      "insight": "Analyzed 185 unique postings out of 201 listings reported by the provider for Data Analyst in Bangalore. 123 of 185 dated postings (66.5%) were posted in the last 14 days (67 in last 7 days, 185 in last 30 days); median posting age is 8.9 days.",
+      "title": "Posting Freshness",
+      "insight": "Out of 185 dated postings, 123 were posted in the last 14 days, indicating a fresh volume of active opportunities.",
       "confidence": "High",
       "posting_count": 185,
       "confidence_reason": "Backed by 185 postings (100.0% coverage) from complete retrieval.",
-      "supporting_evidence": [
-        "unique_postings=185",
-        "posted_last_14_days=123",
-        "partial_results=False"
-      ],
-      "source": "deterministic"
+      "supporting_evidence": [],
+      "source": "gemini_grounded"
     },
     {
-      "title": "Compensation Distribution & Pay Transparency",
-      "insight": "Pay is disclosed on 11 of 185 postings (5.9%). Across 11 comparable INR annual postings, median pay is 1,450,000 with middle 50% from 1,175,000 to 1,900,000 (full range 120,000–24,000,000).",
-      "confidence": "Medium",
-      "posting_count": 11,
-      "confidence_reason": "Backed by 11 postings with caveat (5.9% coverage (<40%)).",
-      "supporting_evidence": [
-        "salary_sample_size=11",
-        "pay_disclosure_rate=5.9%"
-      ],
-      "source": "deterministic"
-    },
-    {
-      "title": "Most Frequently Mentioned Skills",
-      "insight": "Top skills mentioned in job postings across 185 analyzed listings: Data Engineering (16/185, 8.6%), ETL (14/185, 7.6%), Data Quality (13/185, 7.0%).",
+      "title": "Top Mentioned Skills",
+      "insight": "Data Engineering is mentioned in 19 job postings, while ETL is mentioned in 15 job postings out of 185 analyzed postings.",
       "confidence": "High",
       "posting_count": 185,
       "confidence_reason": "Backed by 185 postings (100.0% coverage) from complete retrieval.",
-      "supporting_evidence": [
-        "analyzed_postings=185",
-        "extraction_method=llm_batched"
-      ],
-      "source": "deterministic"
+      "supporting_evidence": [],
+      "source": "gemini_grounded"
     },
     {
-      "title": "Active Hiring Employers in Retrieved Dataset",
-      "insight": "Named employers cover 185 of 185 retrieved postings across 120 organizations; leading counts include Amazon (8 postings, 4.3%), Natwest Group (6 postings, 3.2%), Target (5 postings, 2.7%).",
+      "title": "Leading Employers",
+      "insight": "Amazon and Natwest Group lead employer activity with 6 open roles each out of 185 unique postings.",
       "confidence": "High",
       "posting_count": 185,
       "confidence_reason": "Backed by 185 postings (100.0% coverage) from complete retrieval.",
-      "supporting_evidence": [
-        "unique_employers=120",
-        "postings_with_employer=185/185"
-      ],
-      "source": "deterministic"
+      "supporting_evidence": [],
+      "source": "gemini_grounded"
     }
   ],
   "recommendations": {
     "suggested_job_title": "Data Analyst",
-    "salary_band": "INR 1,175,000 – 1,900,000 / annual (middle 50%, median 1,450,000, n=11)",
+    "salary_band": "INR 1,175,000 – 1,775,000 / annual (middle 50%, median 1,450,000, n=11)",
     "top_skills_to_lead_with": [
       "Data Engineering",
       "ETL",
-      "Data Quality",
-      "SQL",
+      "Artificial Intelligence",
+      "Analytics",
       "Business Intelligence"
     ],
-    "rationale": "Lead the job description with Data Engineering, ETL, Data Quality; recommendations reflect 185 analyzed postings and 5.9% salary disclosure rate."
+    "rationale": "Lead the job description with Data Engineering, ETL, Artificial Intelligence; recommendations reflect 185 analyzed postings and 5.9% salary disclosure rate."
   },
   "outlook": {
     "rating": "Competitive",
-    "reason": "185 active postings spread across 120 employers (pay disclosed on 5.9%), meaning competitive pay and clear skill positioning matter."
+    "reason": "The hiring outlook is rated as Competitive based on active recruitment across 123 unique employers and 185 unique postings within the snapshot period."
   },
-  "hiring_outlook": "Competitive: 185 active postings spread across 120 employers (pay disclosed on 5.9%), meaning competitive pay and clear skill positioning matter.",
+  "hiring_outlook": "Competitive: The hiring outlook is rated as Competitive based on active recruitment across 123 unique employers and 185 unique postings within the snapshot period.",
   "run_notes": {
     "questions_and_answers": [],
-    "postings_fetched": 201,
-    "postings_deduplicated": 185,
+    "postings_fetched": 199,
+    "postings_deduplicated": 199,
+    "postings_filtered_irrelevant": 14,
     "postings_analyzed": 185,
     "search_retries": 0,
     "broadening_applied": [],
     "tool_calls_count": 1,
-    "batches_processed": 6,
+    "batches_processed": 5,
     "assumptions": [
       "Inferred currency INR from Adzuna country endpoint 'in' for 11 postings omitting salary_currency.",
-      "Converted monthly rates to annual assuming 12 months/year (1 postings).",
-      "Treated postings without an explicit pay period as annual salaries (10 postings)."
+      "Treated postings without an explicit pay period as annual salaries (11 postings)."
     ],
     "recalled_preferences": {},
     "confidence_thresholds": {
@@ -134,7 +112,7 @@
     "Data reflects a single adzuna API snapshot (often snippet-only descriptions) rather than the entire labor market."
   ],
   "data_quality": {
-    "total_retrieved_postings": 201,
+    "total_retrieved_postings": 199,
     "unique_postings": 185,
     "postings_with_salary": 11,
     "postings_with_descriptions": 185,
@@ -156,9 +134,9 @@
     "min_salary": 120000.0,
     "p25_salary": 1175000.0,
     "median_salary": 1450000.0,
-    "p75_salary": 1900000.0,
-    "mean_salary": 3016363.64,
-    "max_salary": 24000000.0,
+    "p75_salary": 1775000.0,
+    "mean_salary": 1416363.64,
+    "max_salary": 3500000.0,
     "sample_size": 11,
     "status": "available",
     "note": "Computed across 11 comparable postings (INR, annual period, explicitly reported)."
@@ -171,9 +149,9 @@
       "min_salary": 120000.0,
       "p25_salary": 1175000.0,
       "median_salary": 1450000.0,
-      "p75_salary": 1900000.0,
-      "mean_salary": 3016363.64,
-      "max_salary": 24000000.0,
+      "p75_salary": 1775000.0,
+      "mean_salary": 1416363.64,
+      "max_salary": 3500000.0,
       "sample_size": 11,
       "status": "available",
       "note": "Computed across 11 comparable postings (INR, annual period, explicitly reported)."
@@ -186,9 +164,9 @@
         "min_salary": 120000.0,
         "p25_salary": 1175000.0,
         "median_salary": 1450000.0,
-        "p75_salary": 1900000.0,
-        "mean_salary": 3016363.64,
-        "max_salary": 24000000.0,
+        "p75_salary": 1775000.0,
+        "mean_salary": 1416363.64,
+        "max_salary": 3500000.0,
         "sample_size": 11,
         "status": "available",
         "note": "Computed across 11 comparable postings (INR, annual period, explicitly reported)."
@@ -199,79 +177,73 @@
     "pay_disclosure_rate_pct": 5.9,
     "conversion_assumptions": [
       "Inferred currency INR from Adzuna country endpoint 'in' for 11 postings omitting salary_currency.",
-      "Converted monthly rates to annual assuming 12 months/year (1 postings).",
-      "Treated postings without an explicit pay period as annual salaries (10 postings)."
+      "Treated postings without an explicit pay period as annual salaries (11 postings)."
     ],
     "total_postings": 185,
     "postings_with_salary": 11,
+    "explicit_salary_postings": 11,
+    "predicted_salary_postings": 0,
     "excluded_count": 174,
     "exclusion_reasons": {
       "missing_salary": 174
     },
     "has_sufficient_data": true,
-    "summary_note": "Pay disclosed on 11 of 185 postings (5.9%). Primary cohort (n=11, INR annual): median 1,450,000, middle 50% 1,175,000–1,900,000."
+    "summary_note": "Explicit pay disclosed on 11 of 185 postings (5.9%). Primary cohort (n=11, INR annual): median 1,450,000, middle 50% 1,175,000–1,775,000."
   },
   "top_skills": [
     {
       "skill": "Data Engineering",
-      "mention_count": 16,
-      "share_percentage": 8.6,
+      "mention_count": 19,
+      "share_percentage": 10.3,
       "category": "technical",
       "denominator": 185
     },
     {
       "skill": "ETL",
-      "mention_count": 14,
-      "share_percentage": 7.6,
+      "mention_count": 15,
+      "share_percentage": 8.1,
       "category": "technical",
       "denominator": 185
     },
     {
-      "skill": "Data Quality",
+      "skill": "Artificial Intelligence",
       "mention_count": 13,
       "share_percentage": 7.0,
       "category": "technical",
       "denominator": 185
     },
     {
-      "skill": "SQL",
-      "mention_count": 13,
-      "share_percentage": 7.0,
+      "skill": "Analytics",
+      "mention_count": 12,
+      "share_percentage": 6.5,
       "category": "technical",
       "denominator": 185
     },
     {
       "skill": "Business Intelligence",
+      "mention_count": 12,
+      "share_percentage": 6.5,
+      "category": "technical",
+      "denominator": 185
+    },
+    {
+      "skill": "SQL",
+      "mention_count": 12,
+      "share_percentage": 6.5,
+      "category": "technical",
+      "denominator": 185
+    },
+    {
+      "skill": "Data Analytics",
       "mention_count": 11,
       "share_percentage": 5.9,
       "category": "technical",
       "denominator": 185
     },
     {
-      "skill": "Analytics",
-      "mention_count": 10,
-      "share_percentage": 5.4,
-      "category": "technical",
-      "denominator": 185
-    },
-    {
-      "skill": "Data Analytics",
-      "mention_count": 10,
-      "share_percentage": 5.4,
-      "category": "technical",
-      "denominator": 185
-    },
-    {
-      "skill": "Data Pipelines",
-      "mention_count": 10,
-      "share_percentage": 5.4,
-      "category": "technical",
-      "denominator": 185
-    },
-    {
-      "skill": "Reporting",
-      "mention_count": 10,
-      "share_percentage": 5.4,
+      "skill": "Data Science",
+      "mention_count": 11,
+      "share_percentage": 5.9,
       "category": "technical",
       "denominator": 185
     },
@@ -290,9 +262,9 @@
       "denominator": 185
     },
     {
-      "skill": "Data Science",
-      "mention_count": 9,
-      "share_percentage": 4.9,
+      "skill": "Data Quality",
+      "mention_count": 8,
+      "share_percentage": 4.3,
       "category": "technical",
       "denominator": 185
     },
@@ -311,7 +283,14 @@
       "denominator": 185
     },
     {
-      "skill": "Data Management",
+      "skill": "Reporting",
+      "mention_count": 8,
+      "share_percentage": 4.3,
+      "category": "technical",
+      "denominator": 185
+    },
+    {
+      "skill": "Databricks",
       "mention_count": 7,
       "share_percentage": 3.8,
       "category": "technical",
@@ -322,64 +301,57 @@
     "technical_skills": [
       {
         "skill": "Data Engineering",
-        "mention_count": 16,
-        "share_percentage": 8.6,
+        "mention_count": 19,
+        "share_percentage": 10.3,
         "category": "technical",
         "denominator": 185
       },
       {
         "skill": "ETL",
-        "mention_count": 14,
-        "share_percentage": 7.6,
+        "mention_count": 15,
+        "share_percentage": 8.1,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Data Quality",
+        "skill": "Artificial Intelligence",
         "mention_count": 13,
         "share_percentage": 7.0,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "SQL",
-        "mention_count": 13,
-        "share_percentage": 7.0,
+        "skill": "Analytics",
+        "mention_count": 12,
+        "share_percentage": 6.5,
         "category": "technical",
         "denominator": 185
       },
       {
         "skill": "Business Intelligence",
+        "mention_count": 12,
+        "share_percentage": 6.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "SQL",
+        "mention_count": 12,
+        "share_percentage": 6.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "Data Analytics",
         "mention_count": 11,
         "share_percentage": 5.9,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Analytics",
-        "mention_count": 10,
-        "share_percentage": 5.4,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Analytics",
-        "mention_count": 10,
-        "share_percentage": 5.4,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Pipelines",
-        "mention_count": 10,
-        "share_percentage": 5.4,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Reporting",
-        "mention_count": 10,
-        "share_percentage": 5.4,
+        "skill": "Data Science",
+        "mention_count": 11,
+        "share_percentage": 5.9,
         "category": "technical",
         "denominator": 185
       },
@@ -398,9 +370,9 @@
         "denominator": 185
       },
       {
-        "skill": "Data Science",
-        "mention_count": 9,
-        "share_percentage": 4.9,
+        "skill": "Data Quality",
+        "mention_count": 8,
+        "share_percentage": 4.3,
         "category": "technical",
         "denominator": 185
       },
@@ -419,28 +391,28 @@
         "denominator": 185
       },
       {
-        "skill": "Data Management",
+        "skill": "Reporting",
+        "mention_count": 8,
+        "share_percentage": 4.3,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "Databricks",
         "mention_count": 7,
         "share_percentage": 3.8,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Data Validation",
+        "skill": "ELT",
         "mention_count": 7,
         "share_percentage": 3.8,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "AI",
-        "mention_count": 6,
-        "share_percentage": 3.2,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Business Analysis",
+        "skill": "Machine Learning",
         "mention_count": 6,
         "share_percentage": 3.2,
         "category": "technical",
@@ -448,34 +420,6 @@
       },
       {
         "skill": "Data Governance",
-        "mention_count": 6,
-        "share_percentage": 3.2,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Databricks",
-        "mention_count": 6,
-        "share_percentage": 3.2,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Artificial Intelligence",
-        "mention_count": 5,
-        "share_percentage": 2.7,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Analysis",
-        "mention_count": 5,
-        "share_percentage": 2.7,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Integration",
         "mention_count": 5,
         "share_percentage": 2.7,
         "category": "technical",
@@ -489,28 +433,49 @@
         "denominator": 185
       },
       {
-        "skill": "Master Data Management",
+        "skill": "Data Analysis",
         "mention_count": 4,
         "share_percentage": 2.2,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "SAP",
+        "skill": "Data Management",
         "mention_count": 4,
         "share_percentage": 2.2,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Analytics Engineering",
+        "skill": "Finance",
+        "mention_count": 4,
+        "share_percentage": 2.2,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "LLM / GenAI",
+        "mention_count": 4,
+        "share_percentage": 2.2,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "MDM",
+        "mention_count": 4,
+        "share_percentage": 2.2,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "Advanced Analytics",
         "mention_count": 3,
         "share_percentage": 1.6,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Application Development",
+        "skill": "Automation",
         "mention_count": 3,
         "share_percentage": 1.6,
         "category": "technical",
@@ -524,70 +489,21 @@
         "denominator": 185
       },
       {
-        "skill": "Dashboards",
+        "skill": "Business Analysis",
         "mention_count": 3,
         "share_percentage": 1.6,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Data Visualization",
+        "skill": "Data Warehousing",
         "mention_count": 3,
         "share_percentage": 1.6,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "E-commerce",
-        "mention_count": 3,
-        "share_percentage": 1.6,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "ELT",
-        "mention_count": 3,
-        "share_percentage": 1.6,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Finance",
-        "mention_count": 3,
-        "share_percentage": 1.6,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "LLM / GenAI",
-        "mention_count": 3,
-        "share_percentage": 1.6,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Machine Learning",
-        "mention_count": 3,
-        "share_percentage": 1.6,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Payments",
-        "mention_count": 3,
-        "share_percentage": 1.6,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Product Analytics",
-        "mention_count": 3,
-        "share_percentage": 1.6,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Product Management",
+        "skill": "GIS",
         "mention_count": 3,
         "share_percentage": 1.6,
         "category": "technical",
@@ -601,21 +517,14 @@
         "denominator": 185
       },
       {
-        "skill": "Risk Compliance",
+        "skill": "SAP",
         "mention_count": 3,
         "share_percentage": 1.6,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Advanced Analytics",
-        "mention_count": 2,
-        "share_percentage": 1.1,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Automation",
+        "skill": "Application Development",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
@@ -629,14 +538,21 @@
         "denominator": 185
       },
       {
-        "skill": "BI",
+        "skill": "business analytics",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Credit Risk",
+        "skill": "CMMI Level 3",
+        "mention_count": 2,
+        "share_percentage": 1.1,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "Dashboards",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
@@ -650,7 +566,7 @@
         "denominator": 185
       },
       {
-        "skill": "Data Cleansing",
+        "skill": "data integration",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
@@ -671,6 +587,13 @@
         "denominator": 185
       },
       {
+        "skill": "Data Pipelines",
+        "mention_count": 2,
+        "share_percentage": 1.1,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
         "skill": "Data Profiling",
         "mention_count": 2,
         "share_percentage": 1.1,
@@ -678,14 +601,14 @@
         "denominator": 185
       },
       {
-        "skill": "Data Warehousing",
+        "skill": "Data Validation",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Database Management",
+        "skill": "Data Visualization",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
@@ -699,70 +622,42 @@
         "denominator": 185
       },
       {
-        "skill": "ERP",
+        "skill": "environmental data management",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Functional Testing",
+        "skill": "Governance",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "GIS",
+        "skill": "ISO 27001:2022",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Growth Segments Intelligence",
+        "skill": "Master Data Management",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "GTM Analytics",
+        "skill": "Product Analysis",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Information Security",
-        "mention_count": 2,
-        "share_percentage": 1.1,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Intelligent Automation",
-        "mention_count": 2,
-        "share_percentage": 1.1,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "KPI Reporting",
-        "mention_count": 2,
-        "share_percentage": 1.1,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Life Sciences",
-        "mention_count": 2,
-        "share_percentage": 1.1,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Pricing Analytics",
+        "skill": "Product Management",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
@@ -770,34 +665,6 @@
       },
       {
         "skill": "Product Ownership",
-        "mention_count": 2,
-        "share_percentage": 1.1,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Quality Assurance",
-        "mention_count": 2,
-        "share_percentage": 1.1,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Regression Testing",
-        "mention_count": 2,
-        "share_percentage": 1.1,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Requirements Analysis",
-        "mention_count": 2,
-        "share_percentage": 1.1,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Sales Analytics",
         "mention_count": 2,
         "share_percentage": 1.1,
         "category": "technical",
@@ -818,20 +685,6 @@
         "denominator": 185
       },
       {
-        "skill": "Supply Chain",
-        "mention_count": 2,
-        "share_percentage": 1.1,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Technical Support",
-        "mention_count": 2,
-        "share_percentage": 1.1,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
         "skill": ".NET",
         "mention_count": 1,
         "share_percentage": 0.5,
@@ -839,21 +692,14 @@
         "denominator": 185
       },
       {
-        "skill": "Ads Data Platform",
+        "skill": "Adobe",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Agile Methodologies",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Alternative Asset Management",
+        "skill": "advanced Excel",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -867,14 +713,14 @@
         "denominator": 185
       },
       {
-        "skill": "Anti-Automation",
+        "skill": "Analytics Engineering",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Apache Kafka",
+        "skill": "Apache Iceberg",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -888,21 +734,7 @@
         "denominator": 185
       },
       {
-        "skill": "Asset Entitlement Licensing Analysis",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Auditing",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Automotive",
+        "skill": "Automated Testing",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -916,6 +748,13 @@
         "denominator": 185
       },
       {
+        "skill": "Azure Databricks",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
         "skill": "Azure Logic Apps",
         "mention_count": 1,
         "share_percentage": 0.5,
@@ -923,21 +762,14 @@
         "denominator": 185
       },
       {
-        "skill": "Biopharma",
+        "skill": "batch data pipelines",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Biotechnology",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Blockchain",
+        "skill": "Big Data",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -951,91 +783,35 @@
         "denominator": 185
       },
       {
-        "skill": "Business Analytics",
+        "skill": "cleansing",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Business Requirements Analysis",
+        "skill": "Cloud Data Quality",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Clinical Data Analysis",
+        "skill": "Cloud Engineering",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Clinical Data Management",
+        "skill": "Computer Science",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Clinical Data Science",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Cloud Computing",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Cloud Data Platforms",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Cloud Technologies",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Cloud-Native MDM Applications",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Commercial AI",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Consulting",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Conversational Analytics",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Corporate Financial Services",
+        "skill": "Credit Risk",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1049,21 +825,7 @@
         "denominator": 185
       },
       {
-        "skill": "Customer Experience",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Customer Support",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Dashboard Development",
+        "skill": "dashboard development",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1077,49 +839,14 @@
         "denominator": 185
       },
       {
-        "skill": "Data Cleaning",
+        "skill": "Data Curiosity",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Data Compliance",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Deduplication",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Discovery",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Discrepancy Resolution",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Enrichment",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Integrity",
+        "skill": "data integrity",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1140,63 +867,42 @@
         "denominator": 185
       },
       {
-        "skill": "Data Mining",
+        "skill": "Data Modelling",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Data Operations",
+        "skill": "data platform development",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Data Pipeline Testing",
+        "skill": "data product ownership",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Data Platforms",
+        "skill": "Data Quality Assurance",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Data Preparation",
+        "skill": "data quality rules",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Data Product Ownership",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Security",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Solutions",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Standardization",
+        "skill": "Data Reporting",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1204,6 +910,13 @@
       },
       {
         "skill": "Data Storytelling",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "data validation testing",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1224,14 +937,7 @@
         "denominator": 185
       },
       {
-        "skill": "Data-led Decision Making",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Databricks Architecture",
+        "skill": "Database Administration",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1245,14 +951,21 @@
         "denominator": 185
       },
       {
-        "skill": "Defect Management",
+        "skill": "deduplication",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Delta Lake",
+        "skill": "defect management",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "Delta Tables",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1266,20 +979,6 @@
         "denominator": 185
       },
       {
-        "skill": "Derivatives Invoices Management",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Descriptive Analytics",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
         "skill": "Design Thinking",
         "mention_count": 1,
         "share_percentage": 0.5,
@@ -1287,21 +986,7 @@
         "denominator": 185
       },
       {
-        "skill": "Digital Marketing",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Digital Media",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Documentation",
+        "skill": "Digital Category Experience",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1315,34 +1000,6 @@
         "denominator": 185
       },
       {
-        "skill": "End-to-End Testing",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Enterprise Data Warehousing",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Enterprise Reporting",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Environment Health and Safety",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
         "skill": "Environmental Data Analysis",
         "mention_count": 1,
         "share_percentage": 0.5,
@@ -1350,28 +1007,7 @@
         "denominator": 185
       },
       {
-        "skill": "Environmental Data Management",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
         "skill": "ERP Cloud",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "ETL Tools",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Excel",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1392,35 +1028,7 @@
         "denominator": 185
       },
       {
-        "skill": "Finance Operations",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Financial Analysis",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Financial Infrastructure",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Financial Wellness Solutions",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Fintech",
+        "skill": "Financial Planning",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1434,14 +1042,14 @@
         "denominator": 185
       },
       {
-        "skill": "Fraud Detection",
+        "skill": "functional regression",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Geospatial Data",
+        "skill": "functional testing",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1455,14 +1063,7 @@
         "denominator": 185
       },
       {
-        "skill": "Governance",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Healthcare Data Platform Solutions",
+        "skill": "groundwater monitoring",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1476,63 +1077,56 @@
         "denominator": 185
       },
       {
-        "skill": "Healthcare Systems",
+        "skill": "HR",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "HR Analytics",
+        "skill": "Informatica",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Ind AS 109",
+        "skill": "Informatica IDMC Cloud Data Integration",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Informatica Cloud",
+        "skill": "Informatica PowerCenter",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Informatica Cloud Data Integration",
+        "skill": "Insight Generation",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Informatica Cloud Data Quality",
+        "skill": "Kafka",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Insights Generation",
+        "skill": "KPI definitions",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "IT Portfolio Management",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "KPI Definition",
+        "skill": "KPIs",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1546,63 +1140,42 @@
         "denominator": 185
       },
       {
-        "skill": "LIMS",
+        "skill": "Management Information",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Logistics",
+        "skill": "Management Reporting",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Management Information Systems",
+        "skill": "Manual Testing",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Market Analysis",
+        "skill": "mappings",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Market Research",
+        "skill": "MarTech",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Marketing",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Medical Technology",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Metadata",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Metadata Solutions",
+        "skill": "metrics",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1616,21 +1189,49 @@
         "denominator": 185
       },
       {
-        "skill": "Microsoft SQL Server",
+        "skill": "Microsoft Sql Server",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Natural Language Processing",
+        "skill": "MLOps",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Operations Analytics",
+        "skill": "modelling",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "multi-cloud data platforms",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "NLP",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "OKR Validation",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "Operational Analytics",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1651,20 +1252,6 @@
         "denominator": 185
       },
       {
-        "skill": "Performance Analysis",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Pharmaceutical",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
         "skill": "PL/SQL",
         "mention_count": 1,
         "share_percentage": 0.5,
@@ -1673,6 +1260,13 @@
       },
       {
         "skill": "Planview",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "PLM",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1693,35 +1287,7 @@
         "denominator": 185
       },
       {
-        "skill": "Predictive Modeling",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Private Credit",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Private Equity",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Process Compliance",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Process Improvement",
+        "skill": "Problem Formulation",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1735,14 +1301,7 @@
         "denominator": 185
       },
       {
-        "skill": "Procurement",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Product Analysis",
+        "skill": "product analytics",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1756,7 +1315,7 @@
         "denominator": 185
       },
       {
-        "skill": "Programmatic Media",
+        "skill": "Project Management",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1777,7 +1336,21 @@
         "denominator": 185
       },
       {
+        "skill": "Quality Assurance",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
         "skill": "Quality Engineering",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "quality standards",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1791,7 +1364,14 @@
         "denominator": 185
       },
       {
-        "skill": "Real Estate",
+        "skill": "recruiting",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "Regression Testing",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1805,28 +1385,14 @@
         "denominator": 185
       },
       {
-        "skill": "Relational Databases",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Reltio",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Report Automation",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
         "skill": "Reporting & Analytics",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "reporting automation",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1840,20 +1406,6 @@
         "denominator": 185
       },
       {
-        "skill": "Revenue Operations",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Risk Analysis",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
         "skill": "Risk Analytics",
         "mention_count": 1,
         "share_percentage": 0.5,
@@ -1861,14 +1413,21 @@
         "denominator": 185
       },
       {
-        "skill": "SaaS",
+        "skill": "Risk Mining",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Sales & Finance Analytics",
+        "skill": "Risk Reporting",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "sales operations",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1876,6 +1435,13 @@
       },
       {
         "skill": "SAP ECC",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "SAP IBP",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1896,35 +1462,28 @@
         "denominator": 185
       },
       {
-        "skill": "Service Operations Analysis",
+        "skill": "science",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "SmartStream",
+        "skill": "software",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Social Impact Consulting",
+        "skill": "Software Development",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Software Engineering",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Solution Delivery",
+        "skill": "solution architecture",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -1938,6 +1497,20 @@
         "denominator": 185
       },
       {
+        "skill": "Spark SQL",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "standardization",
+        "mention_count": 1,
+        "share_percentage": 0.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
         "skill": "Statistics",
         "mention_count": 1,
         "share_percentage": 0.5,
@@ -1945,56 +1518,56 @@
         "denominator": 185
       },
       {
-        "skill": "Strategy Analytics",
+        "skill": "strategy",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Streaming Data Ingestion",
+        "skill": "streaming data ingestions",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Supply Chain Analytics",
+        "skill": "Supply Chain",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "System Integration Testing",
+        "skill": "Supply Chain Planning",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Technology Platforms",
+        "skill": "synchronization tasks",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Test Automation",
+        "skill": "system integration",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Time-Series Data",
+        "skill": "taskflows",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Transactions Fees Cost and Invoice Management",
+        "skill": "Technical Decision Making",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -2008,21 +1581,7 @@
         "denominator": 185
       },
       {
-        "skill": "UAT",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "UAT Support",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "UI Design",
+        "skill": "UAT support",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -2043,14 +1602,7 @@
         "denominator": 185
       },
       {
-        "skill": "US Regulatory Reporting",
-        "mention_count": 1,
-        "share_percentage": 0.5,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Web Applications",
+        "skill": "validation",
         "mention_count": 1,
         "share_percentage": 0.5,
         "category": "technical",
@@ -2066,16 +1618,16 @@
     ],
     "soft_skills": [
       {
-        "skill": "Collaboration",
-        "mention_count": 3,
-        "share_percentage": 1.6,
+        "skill": "Agile / Scrum",
+        "mention_count": 1,
+        "share_percentage": 0.5,
         "category": "soft",
         "denominator": 185
       },
       {
-        "skill": "Leadership",
-        "mention_count": 2,
-        "share_percentage": 1.1,
+        "skill": "Communication",
+        "mention_count": 1,
+        "share_percentage": 0.5,
         "category": "soft",
         "denominator": 185
       },
@@ -2090,64 +1642,57 @@
     "top_skills": [
       {
         "skill": "Data Engineering",
-        "mention_count": 16,
-        "share_percentage": 8.6,
+        "mention_count": 19,
+        "share_percentage": 10.3,
         "category": "technical",
         "denominator": 185
       },
       {
         "skill": "ETL",
-        "mention_count": 14,
-        "share_percentage": 7.6,
+        "mention_count": 15,
+        "share_percentage": 8.1,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Data Quality",
+        "skill": "Artificial Intelligence",
         "mention_count": 13,
         "share_percentage": 7.0,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "SQL",
-        "mention_count": 13,
-        "share_percentage": 7.0,
+        "skill": "Analytics",
+        "mention_count": 12,
+        "share_percentage": 6.5,
         "category": "technical",
         "denominator": 185
       },
       {
         "skill": "Business Intelligence",
+        "mention_count": 12,
+        "share_percentage": 6.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "SQL",
+        "mention_count": 12,
+        "share_percentage": 6.5,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "Data Analytics",
         "mention_count": 11,
         "share_percentage": 5.9,
         "category": "technical",
         "denominator": 185
       },
       {
-        "skill": "Analytics",
-        "mention_count": 10,
-        "share_percentage": 5.4,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Analytics",
-        "mention_count": 10,
-        "share_percentage": 5.4,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Data Pipelines",
-        "mention_count": 10,
-        "share_percentage": 5.4,
-        "category": "technical",
-        "denominator": 185
-      },
-      {
-        "skill": "Reporting",
-        "mention_count": 10,
-        "share_percentage": 5.4,
+        "skill": "Data Science",
+        "mention_count": 11,
+        "share_percentage": 5.9,
         "category": "technical",
         "denominator": 185
       },
@@ -2166,9 +1711,9 @@
         "denominator": 185
       },
       {
-        "skill": "Data Science",
-        "mention_count": 9,
-        "share_percentage": 4.9,
+        "skill": "Data Quality",
+        "mention_count": 8,
+        "share_percentage": 4.3,
         "category": "technical",
         "denominator": 185
       },
@@ -2187,7 +1732,14 @@
         "denominator": 185
       },
       {
-        "skill": "Data Management",
+        "skill": "Reporting",
+        "mention_count": 8,
+        "share_percentage": 4.3,
+        "category": "technical",
+        "denominator": 185
+      },
+      {
+        "skill": "Databricks",
         "mention_count": 7,
         "share_percentage": 3.8,
         "category": "technical",
@@ -2200,29 +1752,19 @@
     "extraction_method": "llm_batched",
     "synonym_merges": {
       "PowerBI": "Power BI",
-      "ETL design": "ETL",
-      "ETL workflows": "ETL",
-      "ELT workflows": "ELT",
-      "IDMC Cloud Data Integration": "Informatica Cloud Data Integration",
-      "Cloud Data Integration": "Informatica Cloud Data Integration",
-      "IDMC Cloud Data Quality": "Informatica Cloud Data Quality",
-      "Cloud Data Quality": "Informatica Cloud Data Quality",
-      "Spark": "Apache Spark",
-      "Delta Tables": "Delta Lake",
-      "Microsoft Sql Server": "Microsoft SQL Server",
-      "Kafka": "Apache Kafka",
+      "MS Excel": "Excel",
       "Postgres": "PostgreSQL",
-      "K8s": "Kubernetes",
       "JS": "JavaScript",
-      "MS Excel": "Excel"
+      "PySpark": "Apache Spark",
+      "ReactJS": "React JS"
     },
     "methodology_note": "Skills extracted via parallel batched LLM analysis across 185 relevant postings (185 with descriptions), normalized for spelling variants and counted at most once per posting; mentions do not imply mandatory requirements."
   },
   "top_employers": [
     {
       "employer_name": "Amazon",
-      "open_roles": 8,
-      "share_percentage": 4.3
+      "open_roles": 6,
+      "share_percentage": 3.2
     },
     {
       "employer_name": "Natwest Group",
@@ -2235,22 +1777,17 @@
       "share_percentage": 2.7
     },
     {
+      "employer_name": "Allegis Global Solutions",
+      "open_roles": 4,
+      "share_percentage": 2.2
+    },
+    {
       "employer_name": "Cisco",
       "open_roles": 4,
       "share_percentage": 2.2
     },
     {
-      "employer_name": "MiQ",
-      "open_roles": 4,
-      "share_percentage": 2.2
-    },
-    {
-      "employer_name": "Allegis Global Solutions",
-      "open_roles": 3,
-      "share_percentage": 1.6
-    },
-    {
-      "employer_name": "ascendion",
+      "employer_name": "ADCI - Karnataka",
       "open_roles": 3,
       "share_percentage": 1.6
     },
@@ -2268,18 +1805,23 @@
       "employer_name": "ICON Clinical Research",
       "open_roles": 3,
       "share_percentage": 1.6
+    },
+    {
+      "employer_name": "Infosys Limited",
+      "open_roles": 3,
+      "share_percentage": 1.6
     }
   ],
   "employer_demand": {
-    "unique_employers": 120,
+    "unique_employers": 123,
     "postings_with_employer": 185,
     "excluded_missing_employer": 0,
     "total_unique_postings": 185,
     "top_employers": [
       {
         "employer_name": "Amazon",
-        "open_roles": 8,
-        "share_percentage": 4.3
+        "open_roles": 6,
+        "share_percentage": 3.2
       },
       {
         "employer_name": "Natwest Group",
@@ -2292,22 +1834,17 @@
         "share_percentage": 2.7
       },
       {
+        "employer_name": "Allegis Global Solutions",
+        "open_roles": 4,
+        "share_percentage": 2.2
+      },
+      {
         "employer_name": "Cisco",
         "open_roles": 4,
         "share_percentage": 2.2
       },
       {
-        "employer_name": "MiQ",
-        "open_roles": 4,
-        "share_percentage": 2.2
-      },
-      {
-        "employer_name": "Allegis Global Solutions",
-        "open_roles": 3,
-        "share_percentage": 1.6
-      },
-      {
-        "employer_name": "ascendion",
+        "employer_name": "ADCI - Karnataka",
         "open_roles": 3,
         "share_percentage": 1.6
       },
@@ -2325,29 +1862,34 @@
         "employer_name": "ICON Clinical Research",
         "open_roles": 3,
         "share_percentage": 1.6
+      },
+      {
+        "employer_name": "Infosys Limited",
+        "open_roles": 3,
+        "share_percentage": 1.6
       }
     ],
     "methodology_note": "Reflects employer posting activity across 185 unique retrieved postings (185 with named employers; 0 excluded due to missing employer names), not the entire labor market."
   },
   "hiring_demand": {
     "unique_retrieved_postings": 185,
-    "reported_total_available": 201,
+    "reported_total_available": 199,
     "partial_results": false,
     "recency": {
       "postings_with_dates": 185,
-      "posted_last_7_days": 67,
+      "posted_last_7_days": 66,
       "posted_last_14_days": 123,
       "posted_last_30_days": 185,
-      "median_posting_age_days": 8.9,
+      "median_posting_age_days": 8.7,
       "newest_posting_date": "2026-12-13T12:49:03Z",
       "oldest_posting_date": "2026-11-13T18:12:52Z",
-      "recency_summary": "123 of 185 dated postings (66.5%) were posted in the last 14 days (67 in last 7 days, 185 in last 30 days); median posting age is 8.9 days."
+      "recency_summary": "123 of 185 dated postings (66.5%) were posted in the last 14 days (66 in last 7 days, 185 in last 30 days); median posting age is 8.7 days."
     },
     "by_employer": [
       {
         "label": "Amazon",
-        "count": 8,
-        "share_percentage": 4.3
+        "count": 6,
+        "share_percentage": 3.2
       },
       {
         "label": "Natwest Group",
@@ -2360,22 +1902,17 @@
         "share_percentage": 2.7
       },
       {
+        "label": "Allegis Global Solutions",
+        "count": 4,
+        "share_percentage": 2.2
+      },
+      {
         "label": "Cisco",
         "count": 4,
         "share_percentage": 2.2
       },
       {
-        "label": "MiQ",
-        "count": 4,
-        "share_percentage": 2.2
-      },
-      {
-        "label": "Allegis Global Solutions",
-        "count": 3,
-        "share_percentage": 1.6
-      },
-      {
-        "label": "ascendion",
+        "label": "ADCI - Karnataka",
         "count": 3,
         "share_percentage": 1.6
       },
@@ -2393,13 +1930,18 @@
         "label": "ICON Clinical Research",
         "count": 3,
         "share_percentage": 1.6
+      },
+      {
+        "label": "Infosys Limited",
+        "count": 3,
+        "share_percentage": 1.6
       }
     ],
     "by_employment_type": [
       {
         "label": "Full Time",
-        "count": 87,
-        "share_percentage": 47.0
+        "count": 89,
+        "share_percentage": 48.1
       },
       {
         "label": "Permanent",
@@ -2415,13 +1957,13 @@
     "by_category": [
       {
         "label": "IT Jobs",
-        "count": 157,
-        "share_percentage": 84.9
+        "count": 154,
+        "share_percentage": 83.2
       },
       {
         "label": "Accounting & Finance Jobs",
-        "count": 10,
-        "share_percentage": 5.4
+        "count": 11,
+        "share_percentage": 5.9
       },
       {
         "label": "Scientific & QA Jobs",
@@ -2432,6 +1974,11 @@
         "label": "Consultancy Jobs",
         "count": 3,
         "share_percentage": 1.6
+      },
+      {
+        "label": "Customer Services Jobs",
+        "count": 2,
+        "share_percentage": 1.1
       },
       {
         "label": "Energy, Oil & Gas Jobs",
@@ -2457,18 +2004,13 @@
         "label": "Logistics & Warehouse Jobs",
         "count": 1,
         "share_percentage": 0.5
-      },
-      {
-        "label": "PR, Advertising & Marketing Jobs",
-        "count": 1,
-        "share_percentage": 0.5
       }
     ],
     "by_location": [
       {
         "label": "Bangalore, Karnataka",
-        "count": 170,
-        "share_percentage": 91.9
+        "count": 169,
+        "share_percentage": 91.4
       },
       {
         "label": "Richmond Town, Bangalore",
@@ -2482,6 +2024,11 @@
       },
       {
         "label": "Koramangala, Bangalore",
+        "count": 2,
+        "share_percentage": 1.1
+      },
+      {
+        "label": "Ramakrishna Hegde Nagar, Bangalore",
         "count": 2,
         "share_percentage": 1.1
       },
@@ -2501,11 +2048,6 @@
         "share_percentage": 0.5
       },
       {
-        "label": "Ramakrishna Hegde Nagar, Bangalore",
-        "count": 1,
-        "share_percentage": 0.5
-      },
-      {
         "label": "Rameshnagar, Bangalore",
         "count": 1,
         "share_percentage": 0.5
@@ -2519,13 +2061,8 @@
       },
       {
         "label": "Lead",
-        "count": 10,
-        "share_percentage": 5.4
-      },
-      {
-        "label": "Staff / Principal",
-        "count": 2,
-        "share_percentage": 1.1
+        "count": 8,
+        "share_percentage": 4.3
       },
       {
         "label": "Junior",
@@ -2533,6 +2070,6 @@
         "share_percentage": 0.5
       }
     ],
-    "demand_outlook": "Snapshot captures 185 unique postings out of 201 reported by the provider across 120 named employers. Single-snapshot counts reflect current listings only and do not measure market growth or decline."
+    "demand_outlook": "Snapshot captures 185 unique postings out of 199 reported by the provider across 123 named employers. Single-snapshot counts reflect current listings only and do not measure market growth or decline."
   }
 }

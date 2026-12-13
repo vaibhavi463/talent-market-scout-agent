@@ -1,1 +1,1 @@
-"""Market intelligence analysis utilities (reserved for Stage 5)."""
+"""Market intelligence analyzers, brief builder, and JSON/Markdown exporters."""

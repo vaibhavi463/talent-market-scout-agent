@@ -1,1 +1,1 @@
-"""External tool integrations (reserved for Stage 4)."""
+"""Adzuna HTTPX client, posting normalizer, and LangChain job-search tool."""

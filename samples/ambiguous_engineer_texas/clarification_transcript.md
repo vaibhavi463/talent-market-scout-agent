@@ -7,6 +7,6 @@
 ## Interaction Log
 
 ### Round 1
-- **Agent Q1:** Could you specify the exact engineering role or discipline you are hiring for?
-- **Agent Q2:** Do you want a specific city or metro area in Texas, or are you looking across the entire state?
+- **Agent Q1:** Could you specify the exact engineering discipline or job title (e.g., Software Engineer, Civil Engineer)?
+- **Agent Q2:** Are you looking for candidates in a specific city in Texas, or across the entire state?
 - **User Answer:** Software Engineer in Austin, Texas, USD

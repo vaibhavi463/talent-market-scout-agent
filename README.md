@@ -95,7 +95,7 @@ Every insight in the generated Talent Market Brief is deterministically tagged u
 | LLM Integration | LangChain (`@tool`, `bind_tools`, `with_structured_output`) + `langchain-google-genai` (`gemini-3.5-flash-lite` + fallback `gemini-3.5-flash`) |
 | Jobs API Client | HTTPX + Adzuna Jobs Search API (20 countries) |
 | Validation & Config | Pydantic v2 + `pydantic-settings` + `python-dotenv` |
-| Frontend UI | Streamlit + Pandas |
+| Frontend UI | Streamlit + Altair + Pandas (editorial light theme) |
 | Testing | Pytest + Streamlit `AppTest` |
 
 ---
@@ -104,6 +104,8 @@ Every insight in the generated Talent Market Brief is deterministically tagged u
 
 ```text
 talent-market-scout-agent/
+├── .streamlit/
+│   └── config.toml            # Light editorial Streamlit theme defaults
 ├── app/
 │   ├── agent/
 │   │   ├── graph.py           # Compiled StateGraph (MemorySaver + InMemoryStore + Send)
@@ -136,7 +138,8 @@ talent-market-scout-agent/
 │   │   ├── job_normalizer.py  # HTML cleanup, normalization & deterministic deduplication
 │   │   └── job_search.py      # LangChain @tool wrapper with dynamic country resolution
 │   └── ui/
-│       ├── streamlit_app.py   # Streamlit dashboard UI
+│       ├── streamlit_app.py   # Editorial light-mode Streamlit dashboard UI
+│       ├── theme.py           # Editorial CSS tokens, range bar & Altair helpers
 │       └── ui_service.py      # UI controller, state sync & export formatting
 ├── samples/
 │   ├── clear_data_analyst_bangalore/
@@ -198,6 +201,7 @@ MIN_POSTINGS_THRESHOLD=10
 MAX_SEARCH_RETRIES=2
 ANALYSIS_BATCH_SIZE=40
 ENABLE_PLAN_APPROVAL_PAUSE=false
+ENABLE_LLM_TOOL_CALLING=true
 ENABLE_LLM_BATCH_ANALYSIS=true
 ENABLE_LLM_INSIGHTS=true
 REPORTS_OUTPUT_DIR=outputs
@@ -242,19 +246,19 @@ Two live end-to-end sample runs generated with real Gemini + Adzuna APIs are com
 1. **Clear Request — `"Data Analyst, Bangalore"`:**
    - [samples/clear_data_analyst_bangalore/brief.md](samples/clear_data_analyst_bangalore/brief.md)
    - [samples/clear_data_analyst_bangalore/brief.json](samples/clear_data_analyst_bangalore/brief.json)
-   - Auto-resolved `country_code="in"` (Adzuna India), fetched 201 live postings across 5 pages, analyzed across 6 parallel batches, computed INR median + middle 50% (P25–P75) + pay disclosure rate + posting recency.
+   - Auto-resolved `country_code="in"` (Adzuna India), fetched 199 live postings (`185` relevant after filtering `14` off-role listings) across 5 parallel batches, and produced grounded INR compensation (`median 1,450,000`, `middle 50% 1,175,000–1,775,000`, `5.9%` explicit pay disclosure) plus posting recency and confidence-tagged insights.
 
 2. **Ambiguous Request with HITL Clarification — `"Engineer, Texas"`:**
    - [samples/ambiguous_engineer_texas/clarification_transcript.md](samples/ambiguous_engineer_texas/clarification_transcript.md)
    - [samples/ambiguous_engineer_texas/brief.md](samples/ambiguous_engineer_texas/brief.md)
    - [samples/ambiguous_engineer_texas/brief.json](samples/ambiguous_engineer_texas/brief.json)
-   - Paused on LangGraph `interrupt()` with 2 targeted questions (engineering discipline + Texas metro vs. statewide), resumed with `"Software Engineer in Austin, Texas, USD"`, auto-resolved `country_code="us"` (Adzuna US), executed 3 LLM tool calls across 12 pages (`580` fetched → `505` unique → `501` relevant analyzed), and fanned out across 13 parallel batches.
+   - Paused on LangGraph `interrupt()` with 2 targeted questions (engineering discipline + Texas city vs. statewide), resumed with `"Software Engineer in Austin, Texas, USD"`, auto-resolved `country_code="us"` (Adzuna US), fetched `250` live postings across 7 parallel batches (`>200` posting batching), separated explicit (`n=48`, `19.2%` disclosure, median `$167,445`, middle 50% `$135,000–$198,388`) from provider-predicted (`n=202`) compensation, and recorded the full Q&A in `RunNotes`.
 
 ---
 
 ## 11. Running Tests
 
-Run the entire deterministic Pytest suite (123 tests covering graph routing, HITL interrupt/resume, Decision #2 broadening, LLM tool calling, 240-posting `Send()` batching, `InMemoryStore` preference recall, Adzuna HTTPX client/backoff, analyzers, and Streamlit `AppTest` — zero live network calls required):
+Run the entire deterministic Pytest suite (125 tests covering graph routing, HITL interrupt/resume, Decision #2 broadening, LLM tool calling, 240-posting `Send()` batching, `InMemoryStore` preference recall, Adzuna HTTPX client/backoff, analyzers, and Streamlit `AppTest` — zero live network calls required):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
