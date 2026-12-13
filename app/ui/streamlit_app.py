@@ -1,6 +1,7 @@
 """Editorial light-mode Streamlit application for the Talent Market Scout Agent."""
 
 from html import escape
+import os
 from pathlib import Path
 import sys
 from typing import Any
@@ -41,6 +42,29 @@ from app.ui.ui_service import (
     submit_new_request,
     validate_report_state,
 )
+
+
+def _sync_streamlit_secrets_to_env() -> None:
+    """Copy top-level Streamlit Cloud secrets into os.environ when not already set."""
+    try:
+        secrets_obj = st.secrets
+        keys = list(secrets_obj.keys())
+    except Exception:  # noqa: BLE001
+        return
+
+    updated = False
+    for key in keys:
+        if not isinstance(key, str) or key in os.environ:
+            continue
+        try:
+            value = secrets_obj[key]
+        except Exception:  # noqa: BLE001
+            continue
+        if isinstance(value, (str, int, float, bool)):
+            os.environ[key] = str(value)
+            updated = True
+    if updated:
+        get_settings.cache_clear()
 
 
 @st.cache_resource
@@ -575,6 +599,7 @@ def main() -> None:
         layout="wide",
         initial_sidebar_state="expanded",
     )
+    _sync_streamlit_secrets_to_env()
     st.markdown(EDITORIAL_LIGHT_CSS, unsafe_allow_html=True)
     init_ui_session_state(st.session_state)
 

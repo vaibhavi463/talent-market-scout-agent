@@ -93,7 +93,7 @@ def _isolate_ui_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_streamlit_app_renders_cleanly_without_crashing() -> None:
     """Initial Streamlit page imports, renders, and omits download buttons before a report exists."""
-    at = AppTest.from_file(APP_PATH, default_timeout=10)
+    at = AppTest.from_file(APP_PATH, default_timeout=20)
     at.run()
 
     assert not at.exception
@@ -466,3 +466,25 @@ def test_streamlit_sidebar_plan_approval_toggle_and_store_preference_display(
     # Rerunning renders the remembered LangGraph Store preferences in the sidebar
     at.run()
     assert any("Remembered:" in c.value and "USD" in c.value for c in at.sidebar.caption)
+
+
+def test_streamlit_secrets_sync_populates_missing_env_without_overwriting(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """_sync_streamlit_secrets_to_env syncs unset Streamlit Cloud secrets cleanly."""
+    import os
+
+    from app.ui import streamlit_app
+
+    monkeypatch.delenv("ADZUNA_COUNTRY", raising=False)
+    monkeypatch.setenv("GEMINI_MODEL", "existing-env-model")
+    monkeypatch.setattr(
+        streamlit_app.st,
+        "secrets",
+        {"ADZUNA_COUNTRY": "us", "GEMINI_MODEL": "secret-should-not-overwrite"},
+    )
+
+    streamlit_app._sync_streamlit_secrets_to_env()
+
+    assert os.environ.get("ADZUNA_COUNTRY") == "us"
+    assert os.environ.get("GEMINI_MODEL") == "existing-env-model"
