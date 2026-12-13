@@ -1,11 +1,18 @@
-"""Descriptive hiring-demand analysis from retrieved job postings and API metadata."""
+"""Descriptive hiring-demand and posting-recency analysis from retrieved postings."""
 
 from collections import defaultdict
+from datetime import datetime, timezone
 import re
+import statistics
 from typing import Any, Optional, Sequence, Union
 
 from app.schemas.job import JobPosting
-from app.schemas.report import BreakdownCount, EmployerAnalysis, HiringDemandAnalysis
+from app.schemas.report import (
+    BreakdownCount,
+    EmployerAnalysis,
+    HiringDemandAnalysis,
+    RecencyMetrics,
+)
 from app.tools.job_normalizer import deduplicate_job_postings
 
 _SENIORITY_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -49,19 +56,79 @@ def _extract_explicit_experience_level(title: Any) -> Optional[str]:
     return None
 
 
+def _parse_iso_datetime(value: Any) -> Optional[datetime]:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    cleaned = value.strip()
+    try:
+        iso_str = f"{cleaned[:-1]}+00:00" if cleaned.endswith("Z") else cleaned
+        parsed = datetime.fromisoformat(iso_str)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def analyze_recency(
+    postings: Sequence[Union[JobPosting, dict[str, Any]]],
+    *,
+    reference_time: Optional[datetime] = None,
+) -> RecencyMetrics:
+    """Compute posting freshness metrics (7d/14d/30d counts and median age in days)."""
+    now = (reference_time or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    parsed_dates: list[datetime] = []
+
+    for record in postings:
+        dt = _parse_iso_datetime(_get_field(record, "created_at"))
+        if dt is not None:
+            parsed_dates.append(dt)
+
+    if not parsed_dates:
+        return RecencyMetrics()
+
+    ages_days = [max(0.0, (now - dt).total_seconds() / 86400.0) for dt in parsed_dates]
+    last_7 = sum(1 for age in ages_days if age <= 7.0)
+    last_14 = sum(1 for age in ages_days if age <= 14.0)
+    last_30 = sum(1 for age in ages_days if age <= 30.0)
+    median_age = round(statistics.median(ages_days), 1)
+
+    newest = max(parsed_dates).strftime("%Y-%m-%dT%H:%M:%SZ")
+    oldest = min(parsed_dates).strftime("%Y-%m-%dT%H:%M:%SZ")
+    n = len(parsed_dates)
+    pct_14 = round((last_14 / n) * 100.0, 1)
+
+    summary = (
+        f"{last_14} of {n} dated postings ({pct_14}%) were posted in the last 14 days "
+        f"({last_7} in last 7 days, {last_30} in last 30 days); median posting age is {median_age} days."
+    )
+    return RecencyMetrics(
+        postings_with_dates=n,
+        posted_last_7_days=last_7,
+        posted_last_14_days=last_14,
+        posted_last_30_days=last_30,
+        median_posting_age_days=median_age,
+        newest_posting_date=newest,
+        oldest_posting_date=oldest,
+        recency_summary=summary,
+    )
+
+
 def analyze_demand(
     postings: Sequence[Union[JobPosting, dict[str, Any]]],
     *,
     employer_analysis: EmployerAnalysis,
     search_metadata: Optional[dict[str, Any]] = None,
+    reference_time: Optional[datetime] = None,
 ) -> HiringDemandAnalysis:
-    """Summarize descriptive demand distributions without making unverified trend claims."""
+    """Summarize descriptive demand and recency indicators without unverified trend claims."""
     unique_postings, _, unique_count = deduplicate_job_postings(postings)
     metadata = search_metadata or {}
 
     raw_total = metadata.get("total_available")
     reported_total = raw_total if isinstance(raw_total, int) and raw_total >= 0 else None
     partial_results = bool(metadata.get("partial_results", False))
+    recency = analyze_recency(unique_postings, reference_time=reference_time)
 
     if unique_count == 0:
         outlook = "No matching job postings were retrieved in this snapshot; hiring demand cannot be assessed."
@@ -71,6 +138,7 @@ def analyze_demand(
             unique_retrieved_postings=0,
             reported_total_available=reported_total,
             partial_results=partial_results,
+            recency=recency,
             demand_outlook=outlook,
         )
 
@@ -128,6 +196,7 @@ def analyze_demand(
         unique_retrieved_postings=unique_count,
         reported_total_available=reported_total,
         partial_results=partial_results,
+        recency=recency,
         by_employer=by_employer,
         by_employment_type=_to_breakdowns(employment_counts, unique_count),
         by_category=_to_breakdowns(category_counts, unique_count),

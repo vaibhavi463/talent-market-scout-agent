@@ -1,4 +1,4 @@
-"""Assemble and validate the complete Stage 5 TalentMarketReport."""
+"""Assemble and validate the complete TalentMarketReport brief."""
 
 from datetime import datetime, timezone
 from typing import Any, Optional, Sequence, Union
@@ -7,12 +7,16 @@ from app.analysis.demand_analyzer import analyze_demand
 from app.analysis.employer_analyzer import analyze_employers
 from app.analysis.insights_generator import generate_market_insights
 from app.analysis.salary_analyzer import analyze_salaries
-from app.analysis.skills_analyzer import analyze_skills
+from app.analysis.skills_analyzer import analyze_skills, merge_batched_skill_extractions
 from app.core.config import Settings
 from app.schemas.job import JobPosting
 from app.schemas.report import (
+    BatchExtractionOutput,
+    ClarificationQA,
     DataQualityReport,
     EmployerAnalysis,
+    HiringDemandAnalysis,
+    RunNotes,
     SalaryAnalysis,
     SkillsAnalysis,
     TalentMarketReport,
@@ -64,6 +68,8 @@ def _collect_limitations(
     data_quality: DataQualityReport,
     salary_analysis: SalaryAnalysis,
     provider: str,
+    broadening_history: list[str],
+    min_threshold: int = 10,
 ) -> list[str]:
     limitations: list[str] = []
 
@@ -81,9 +87,13 @@ def _collect_limitations(
             limitations.append(
                 "Partial retrieval: an upstream pagination failure interrupted collection after earlier pages succeeded."
             )
-        if data_quality.unique_postings < 5:
+        if data_quality.unique_postings < min_threshold:
             limitations.append(
-                f"Small sample size ({data_quality.unique_postings} unique postings); metrics may not generalize."
+                f"Below target sample size ({data_quality.unique_postings} unique postings vs threshold {min_threshold}); metrics are directional only."
+            )
+        if broadening_history:
+            limitations.append(
+                f"Search criteria were broadened ({len(broadening_history)} retry round(s)) to improve posting volume."
             )
         if salary_analysis.excluded_count > 0:
             limitations.append(
@@ -115,17 +125,37 @@ def run_market_analysis(
     *,
     search_params: Optional[dict[str, Any]] = None,
     search_metadata: Optional[dict[str, Any]] = None,
+    search_plan: Optional[dict[str, Any]] = None,
+    batch_extractions: Optional[Sequence[Union[BatchExtractionOutput, dict[str, Any]]]] = None,
 ) -> dict[str, Any]:
-    """Run all deterministic Stage 5 analyzers and return serialized intermediate outputs."""
-    unique_postings, _, unique_count = deduplicate_job_postings(postings)
+    """Run deterministic & batched-LLM analyzers once and return serialized bundle."""
+    unique_postings, _, _ = deduplicate_job_postings(postings)
     metadata = dict(search_metadata or {})
     params = dict(search_params or {})
+    plan = dict(search_plan or {})
 
-    salary_analysis = analyze_salaries(unique_postings)
-    skills_analysis = analyze_skills(unique_postings)
-    employer_analysis = analyze_employers(unique_postings)
+    if batch_extractions:
+        skills_analysis, analyzed_pool = merge_batched_skill_extractions(
+            unique_postings,
+            batch_extractions,
+        )
+    else:
+        skills_analysis = analyze_skills(unique_postings)
+        analyzed_pool = list(unique_postings)
+
+    unique_count = len(analyzed_pool)
+    country_code = metadata.get("country") or plan.get("country_code")
+    target_currency = params.get("currency") or plan.get("target_currency")
+
+    salary_analysis = analyze_salaries(
+        analyzed_pool,
+        country_code=country_code,
+        target_currency=target_currency,
+        normalize_to_annual=True,
+    )
+    employer_analysis = analyze_employers(analyzed_pool)
     hiring_demand = analyze_demand(
-        unique_postings,
+        analyzed_pool,
         employer_analysis=employer_analysis,
         search_metadata=metadata,
     )
@@ -140,6 +170,7 @@ def run_market_analysis(
     return {
         "search_params": params,
         "search_metadata": metadata,
+        "search_plan": plan or None,
         "data_quality": data_quality.model_dump(),
         "salary_analysis": salary_analysis.model_dump(),
         "skills_analysis": skills_analysis.model_dump(),
@@ -148,24 +179,51 @@ def run_market_analysis(
     }
 
 
+def _parse_clarification_qa(history: Optional[Sequence[dict[str, Any]]]) -> list[ClarificationQA]:
+    items: list[ClarificationQA] = []
+    for entry in history or []:
+        if not isinstance(entry, dict):
+            continue
+        attempt = int(entry.get("attempt") or len(items) + 1)
+        raw_q = entry.get("questions")
+        questions = (
+            [str(q) for q in raw_q if str(q).strip()]
+            if isinstance(raw_q, list)
+            else ([str(entry["question"])] if entry.get("question") else [])
+        )
+        answer = str(entry.get("answer") or "")
+        items.append(ClarificationQA(attempt=attempt, questions=questions, answer=answer))
+    return items
+
+
 def build_market_report(
     postings: Sequence[Union[JobPosting, dict[str, Any]]],
     *,
     search_params: Optional[dict[str, Any]] = None,
     search_metadata: Optional[dict[str, Any]] = None,
+    search_plan: Optional[dict[str, Any]] = None,
     precomputed_analysis: Optional[dict[str, Any]] = None,
+    clarification_history: Optional[Sequence[dict[str, Any]]] = None,
+    search_retries: int = 0,
+    broadening_history: Optional[Sequence[str]] = None,
+    tool_calls_log: Optional[Sequence[dict[str, Any]]] = None,
+    batches_processed: int = 0,
+    recalled_preferences: Optional[dict[str, Any]] = None,
+    extra_assumptions: Optional[Sequence[str]] = None,
     settings: Optional[Settings] = None,
     use_llm_insights: Optional[bool] = None,
 ) -> TalentMarketReport:
-    """Assemble and validate a complete TalentMarketReport from real retrieved postings."""
+    """Assemble and validate a complete TalentMarketReport without duplicating analysis work."""
     analysis = precomputed_analysis or run_market_analysis(
         postings,
         search_params=search_params,
         search_metadata=search_metadata,
+        search_plan=search_plan,
     )
 
     params = dict(search_params or analysis.get("search_params") or {})
     metadata = dict(search_metadata or analysis.get("search_metadata") or {})
+    plan = search_plan or analysis.get("search_plan")
     provider = str(metadata.get("provider") or "adzuna")
     role = params.get("role")
     location = params.get("location")
@@ -174,13 +232,11 @@ def build_market_report(
     salary_analysis = SalaryAnalysis.model_validate(analysis["salary_analysis"])
     skills_analysis = SkillsAnalysis.model_validate(analysis["skills_analysis"])
     employer_analysis = EmployerAnalysis.model_validate(analysis["employer_analysis"])
-    hiring_demand = analyze_demand(
-        deduplicate_job_postings(postings)[0],
-        employer_analysis=employer_analysis,
-        search_metadata=metadata,
-    )
+    hiring_demand = HiringDemandAnalysis.model_validate(analysis["hiring_demand"])
 
-    market_summary, hiring_outlook, market_insights = generate_market_insights(
+    broadening_list = list(broadening_history or [])
+
+    market_summary, outlook, recommendations, market_insights = generate_market_insights(
         role=role,
         location=location,
         data_quality=data_quality,
@@ -188,14 +244,44 @@ def build_market_report(
         skills_analysis=skills_analysis,
         employer_analysis=employer_analysis,
         hiring_demand=hiring_demand,
+        search_retries=search_retries,
         settings=settings,
         use_llm=use_llm_insights,
     )
 
+    min_threshold = (
+        int(plan.get("min_postings_threshold", 10))
+        if isinstance(plan, dict)
+        else (settings.min_postings_threshold if settings is not None else 10)
+    )
     limitations = _collect_limitations(
         data_quality=data_quality,
         salary_analysis=salary_analysis,
         provider=provider,
+        broadening_history=broadening_list,
+        min_threshold=min_threshold,
+    )
+
+    assumptions = list(salary_analysis.conversion_assumptions)
+    for item in extra_assumptions or []:
+        if item and item not in assumptions:
+            assumptions.append(item)
+    if recalled_preferences:
+        assumptions.append(
+            f"Recalled saved user preferences from LangGraph Store: {recalled_preferences}."
+        )
+
+    run_notes = RunNotes(
+        questions_and_answers=_parse_clarification_qa(clarification_history),
+        postings_fetched=data_quality.total_retrieved_postings,
+        postings_deduplicated=data_quality.unique_postings,
+        postings_analyzed=skills_analysis.analyzed_postings or data_quality.unique_postings,
+        search_retries=search_retries,
+        broadening_applied=broadening_list,
+        tool_calls_count=len(tool_calls_log or []),
+        batches_processed=batches_processed,
+        assumptions=assumptions,
+        recalled_preferences=dict(recalled_preferences or {}),
     )
 
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -205,6 +291,7 @@ def build_market_report(
         role=role,
         location=location,
         search_parameters=params,
+        search_plan=plan,
         provider=provider,
         retrieval_metadata=metadata,
         market_summary=market_summary,
@@ -218,14 +305,17 @@ def build_market_report(
         employer_demand=employer_analysis,
         hiring_demand=hiring_demand,
         market_insights=market_insights,
-        hiring_outlook=hiring_outlook,
+        recommendations=recommendations,
+        outlook=outlook,
+        hiring_outlook=f"{outlook.rating}: {outlook.reason}",
+        run_notes=run_notes,
         data_limitations=limitations,
         limitations=limitations,
     )
 
 
 def get_demo_fixture_postings() -> list[dict[str, Any]]:
-    """Return clearly labelled sample job postings for offline Stage 5/6 demonstrations."""
+    """Return clearly labelled sample job postings for offline demonstrations."""
     return [
         {
             "provider": "adzuna_demo_fixture",

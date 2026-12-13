@@ -1,4 +1,4 @@
-"""Thread and session management helpers for Stage 3 HITL LangGraph execution."""
+"""Thread, session, and cross-session Store helpers for HITL LangGraph execution."""
 
 import re
 import uuid
@@ -57,10 +57,16 @@ def validate_thread_id(thread_id: Any) -> str:
     return cleaned
 
 
-def build_thread_config(thread_id: str) -> dict[str, dict[str, str]]:
+def build_thread_config(
+    thread_id: str,
+    user_id: Optional[str] = None,
+) -> dict[str, dict[str, str]]:
     """Construct a LangGraph RunnableConfig dictionary bound to a validated thread_id."""
     validated_id = validate_thread_id(thread_id)
-    return {"configurable": {"thread_id": validated_id}}
+    configurable: dict[str, str] = {"thread_id": validated_id}
+    if isinstance(user_id, str) and user_id.strip():
+        configurable["user_id"] = user_id.strip()
+    return {"configurable": configurable}
 
 
 def is_interrupted(result: dict[str, Any]) -> bool:
@@ -77,11 +83,11 @@ def extract_interrupt_payload(result: dict[str, Any]) -> Optional[dict[str, Any]
     value = getattr(first, "value", first)
     if isinstance(value, dict):
         return value
-    return {"question": str(value)}
+    return {"question": str(value), "questions": [str(value)]}
 
 
 def _validate_resume_input(user_response: Any) -> Any:
-    """Validate a clarification response before passing it to Command(resume=...)."""
+    """Validate a clarification or plan-approval response before Command(resume=...)."""
     if user_response is None:
         raise InvalidResumeInputError("Resume response cannot be None.")
     if isinstance(user_response, str):
@@ -132,17 +138,20 @@ def start_workflow(
     user_query: str,
     *,
     thread_id: Optional[str] = None,
+    user_id: str = "default",
     role: Optional[str] = None,
     location: Optional[str] = None,
     experience_level: Optional[str] = None,
     employment_type: Optional[str] = None,
+    work_mode: Optional[str] = None,
+    currency: Optional[str] = None,
     target_graph: CompiledStateGraph = graph,
 ) -> tuple[str, dict[str, Any]]:
     """Start a new checkpointed workflow session and return (thread_id, result)."""
     active_thread_id = (
         generate_thread_id() if thread_id is None else validate_thread_id(thread_id)
     )
-    config = build_thread_config(active_thread_id)
+    config = build_thread_config(active_thread_id, user_id=user_id)
 
     try:
         existing = target_graph.get_state(config)
@@ -161,6 +170,9 @@ def start_workflow(
         location=location,
         experience_level=experience_level,
         employment_type=employment_type,
+        work_mode=work_mode,
+        currency=currency,
+        user_id=user_id,
     )
     try:
         result = target_graph.invoke(initial_state, config=config)
@@ -174,13 +186,14 @@ def resume_workflow(
     thread_id: str,
     user_response: Any,
     *,
+    user_id: Optional[str] = None,
     expected_question: Optional[str] = None,
     target_graph: CompiledStateGraph = graph,
 ) -> dict[str, Any]:
     """Resume a paused HITL workflow session on the same thread_id using Command(resume=...)."""
     validated_id = validate_thread_id(thread_id)
     validated_response = _validate_resume_input(user_response)
-    config = build_thread_config(validated_id)
+    config = build_thread_config(validated_id, user_id=user_id)
 
     try:
         snapshot = target_graph.get_state(config)

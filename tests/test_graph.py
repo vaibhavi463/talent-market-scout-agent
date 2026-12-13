@@ -73,10 +73,12 @@ def _isolate_settings_and_mock_gemini(monkeypatch: pytest.MonkeyPatch) -> None:
     """Prevent accidental live network calls and isolate cached Settings across tests."""
     get_settings.cache_clear()
     monkeypatch.setenv("GOOGLE_API_KEY", "test-mock-api-key")
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     monkeypatch.setenv("ADZUNA_APP_ID", "test-adzuna-id")
     monkeypatch.setenv("ADZUNA_APP_KEY", "test-adzuna-key")
+    monkeypatch.setenv("ADZUNA_RETRY_BACKOFF_SECONDS", "0.0")
     monkeypatch.setenv("ENABLE_LLM_INSIGHTS", "false")
+    monkeypatch.setenv("ENABLE_LLM_BATCH_ANALYSIS", "false")
 
     default_stub = _StubAnalyzer(
         response=RequestExtractionResult(
@@ -271,7 +273,7 @@ def test_missing_role_extraction_pauses_at_interrupt_and_resumes_with_role(
     }
     assert resumed["job_postings"] == []
     assert resumed["final_report"] is not None
-    assert len(stub.calls) == 1  # Resume must not re-run analyze_request and overwrite user answer.
+    assert len(stub.calls) == 2  # Resume invokes Gemini clarification merge without losing user answer.
 
 
 def test_missing_location_extraction_pauses_and_resumes_with_location(
@@ -392,7 +394,7 @@ def test_multiple_clarification_cycles_preserve_original_query_and_complete(
         "location": "Munich, Germany",
     }
     assert completed["job_postings"] == []
-    assert len(stub.calls) == 1
+    assert len(stub.calls) == 3
 
 
 def test_incomplete_clarification_response_reprompts_without_crashing(
@@ -719,7 +721,7 @@ def test_conditional_routing_selects_clarification_or_prepare_search() -> None:
         role="Senior Python Engineer",
         location="London",
     )
-    assert route_after_validation(complete_state) == "prepare_search"
+    assert route_after_validation(complete_state) == "plan_search"
 
     ambiguous_state = dict(complete_state, clarification_needed=True)
     assert route_after_validation(ambiguous_state) == "clarification_node"  # type: ignore[arg-type]
@@ -732,7 +734,7 @@ def test_conditional_routing_selects_clarification_or_prepare_search() -> None:
     historical_err_state = dict(
         complete_state, errors=["Prior transient error from earlier turn"]
     )
-    assert route_after_validation(historical_err_state) == "prepare_search"  # type: ignore[arg-type]
+    assert route_after_validation(historical_err_state) == "plan_search"  # type: ignore[arg-type]
 
     failed_state = dict(complete_state, workflow_status="failed")
     assert route_after_validation(failed_state) == "__end__"  # type: ignore[arg-type]
@@ -1150,9 +1152,9 @@ def test_run_main_interactive_hitl_workflow_with_mocked_gemini(
     assert exit_code == 0
     assert "secret-key-must-not-print" not in captured.out
     assert "Which software role are you interested in?" in captured.out
-    assert "Request validated, job postings retrieved, and market report generated." in captured.out
+    assert "Request validated, job postings retrieved, and market brief generated." in captured.out
     params_block = captured.out.split("=== Search Parameters ===", 1)[1].split(
-        "=== Search Metadata ===", 1
+        "=== Search Plan ===", 1
     )[0]
     parsed_params = json.loads(params_block)
     assert parsed_params == {
@@ -1175,3 +1177,520 @@ def test_run_main_handles_missing_api_key_gracefully(
     assert exit_code == 0
     assert "GOOGLE_API_KEY is not configured" in captured.out
     assert "=== Workflow Stopped ===" in captured.out
+
+
+# -------------------- AUDIT-FIX & STRETCH FEATURE TESTS --------------------
+
+
+def test_clear_data_analyst_bangalore_resolves_india_country_and_generates_brief(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Clear request 'Data Analyst, Bangalore' auto-resolves India ('in') and builds full 5-section brief."""
+    stub = _StubAnalyzer(
+        response=RequestExtractionResult(
+            role="Data Analyst",
+            location="Bangalore, India",
+            is_ambiguous=False,
+        )
+    )
+    monkeypatch.setattr(nodes, "_build_request_analyzer", lambda _s: stub)
+
+    captured_countries: list[str] = []
+
+    class _IndiaClientStub:
+        def search_jobs(self, **kwargs: Any) -> AdzunaFetchResult:
+            captured_countries.append(kwargs.get("country") or "")
+            raw = [
+                {
+                    "id": f"in-{i}",
+                    "title": "Data Analyst",
+                    "company": {"display_name": f"Analytics Co {i % 3}"},
+                    "location": {"display_name": "Bangalore, Karnataka"},
+                    "description": "SQL, Python, Power BI, Tableau, Excel dashboards. Annual salary.",
+                    "redirect_url": f"https://www.adzuna.in/jobs/details/in-{i}",
+                    "created": "2026-12-10T10:00:00Z",
+                    "salary_min": 800000 + i * 25000,
+                    "salary_max": 1200000 + i * 25000,
+                    "salary_is_predicted": "0",
+                }
+                for i in range(12)
+            ]
+            return AdzunaFetchResult(raw_results=raw, total_available=120, pages_fetched=1)
+
+    monkeypatch.setattr(job_search, "_create_adzuna_client", lambda _s: _IndiaClientStub())
+
+    result = graph.invoke(
+        create_initial_state(user_query="Data Analyst, Bangalore"),
+        config=_fresh_config(),
+    )
+
+    assert not is_interrupted(result)
+    assert result["workflow_status"] == "completed"
+    assert captured_countries and all(c == "in" for c in captured_countries)
+    assert result["search_plan"]["country_code"] == "in"
+    assert result["search_retries"] == 0
+
+    report = TalentMarketReport.model_validate(result["final_report"])
+    assert report.job_count == 12
+    assert report.outlook is not None
+    assert report.outlook.rating in {"Favourable", "Competitive", "Hard to fill"}
+    assert report.recommendations is not None
+    assert report.recommendations.suggested_job_title
+    assert report.salary_statistics.currency == "INR"
+    assert report.salary_statistics.p25_salary is not None
+    assert report.salary_statistics.p75_salary is not None
+    assert report.run_notes is not None
+    assert report.run_notes.tool_calls_count >= 1
+    assert all(i.confidence in {"High", "Medium", "Low"} for i in report.market_insights)
+
+
+def test_ambiguous_engineer_texas_triggers_multi_question_hitl_and_llm_merge(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """'Engineer, Texas' triggers 2-3 HITL questions and merges multi-field answer via Gemini."""
+
+    class _TwoStepMergeStub:
+        def __init__(self) -> None:
+            self.calls: list[Any] = []
+
+        def invoke(self, messages: Any) -> RequestExtractionResult:
+            self.calls.append(messages)
+            if len(self.calls) == 1:
+                return RequestExtractionResult(
+                    role="Engineer",
+                    location="Texas",
+                    is_ambiguous=True,
+                    ambiguous_fields=["role", "location"],
+                    clarification_questions=[
+                        "Which specific engineering discipline (e.g., Software, Mechanical, Civil, Data)?",
+                        "Which Texas city/metro (e.g., Austin, Dallas, Houston) or statewide?",
+                    ],
+                )
+            return RequestExtractionResult(
+                role="Software Engineer",
+                location="Austin, Texas",
+                currency="USD",
+                is_ambiguous=False,
+            )
+
+    stub = _TwoStepMergeStub()
+    monkeypatch.setattr(nodes, "_build_request_analyzer", lambda _s: stub)
+
+    thread_id, paused = start_workflow(user_query="Engineer, Texas")
+    assert is_interrupted(paused)
+    payload = extract_interrupt_payload(paused)
+    assert payload is not None
+    assert len(payload["questions"]) >= 2
+    assert "role" in payload["missing_fields"]
+    assert "location" in payload["missing_fields"]
+
+    resumed = resume_workflow(thread_id, "Software Engineer in Austin, Texas, USD")
+    assert not is_interrupted(resumed)
+    assert resumed["workflow_status"] == "completed"
+    assert resumed["role"] == "Software Engineer"
+    assert resumed["location"] == "Austin, Texas"
+    assert resumed["currency"] == "USD"
+    assert resumed["search_plan"]["country_code"] == "us"
+    assert len(stub.calls) == 2
+
+    report = TalentMarketReport.model_validate(resumed["final_report"])
+    assert report.run_notes is not None
+    assert len(report.run_notes.questions_and_answers) == 1
+    assert "Austin, Texas" in report.run_notes.questions_and_answers[0].answer
+
+
+def test_decision_two_broadens_search_up_to_max_two_retries_and_logs_shortfall(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Low posting count (< threshold) loops broaden_search -> fetch_agent max 2 retries then logs shortfall."""
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "10")
+    monkeypatch.setenv("MAX_SEARCH_RETRIES", "2")
+    get_settings.cache_clear()
+
+    stub = _StubAnalyzer(
+        response=RequestExtractionResult(
+            role="Senior Quantum Python Engineer",
+            location="Austin, Texas",
+            employment_type="Full-time",
+            is_ambiguous=False,
+        )
+    )
+    monkeypatch.setattr(nodes, "_build_request_analyzer", lambda _s: stub)
+
+    seen_calls: list[dict[str, Any]] = []
+
+    class _SparseClientStub:
+        def search_jobs(self, **kwargs: Any) -> AdzunaFetchResult:
+            seen_calls.append(dict(kwargs))
+            idx = len(seen_calls)
+            return AdzunaFetchResult(
+                raw_results=[
+                    {
+                        "id": f"sparse-{idx}",
+                        "title": "Python Engineer",
+                        "company": {"display_name": "Quantum Labs"},
+                        "location": {"display_name": kwargs.get("location", "Texas")},
+                        "description": "Python and SQL required.",
+                        "redirect_url": f"https://www.adzuna.com/jobs/details/sparse-{idx}",
+                        "created": "2026-12-09T10:00:00Z",
+                    }
+                ],
+                total_available=3,
+                pages_fetched=1,
+            )
+
+    monkeypatch.setattr(job_search, "_create_adzuna_client", lambda _s: _SparseClientStub())
+
+    result = graph.invoke(
+        create_initial_state(user_query="Senior Quantum Python Engineer in Austin, Texas"),
+        config=_fresh_config(),
+    )
+
+    assert result["workflow_status"] == "completed"
+    assert result["search_retries"] == 2
+    assert len(result["broadening_history"]) == 2
+    assert any(c.get("max_days_old") == 60 for c in seen_calls)
+    assert any(c.get("max_days_old") == 90 for c in seen_calls)
+
+    report = TalentMarketReport.model_validate(result["final_report"])
+    assert report.run_notes is not None
+    assert report.run_notes.search_retries == 2
+    assert any("below target threshold" in note.lower() for note in report.run_notes.broadening_applied)
+
+
+def test_real_llm_tool_calling_fetch_agent_binds_and_executes_search_adzuna_jobs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """fetch_agent_node uses bound tool calls emitted by Gemini and logs them in tool_calls_log."""
+    monkeypatch.setenv("ENABLE_LLM_BATCH_ANALYSIS", "true")
+    monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "2")
+    get_settings.cache_clear()
+
+    from app.schemas.report import BatchExtractionOutput, PostingSkillExtraction
+    from app.schemas.request import SearchPlan
+
+    monkeypatch.setattr(
+        nodes,
+        "_build_request_analyzer",
+        lambda _s: _StubAnalyzer(
+            RequestExtractionResult(role="Data Analyst", location="London, UK", is_ambiguous=False)
+        ),
+    )
+    monkeypatch.setattr(
+        nodes,
+        "_build_search_planner",
+        lambda _s: _StubAnalyzer(
+            SearchPlan(
+                primary_role="Data Analyst",
+                title_variants=["Data Analyst", "BI Analyst"],
+                location="London, UK",
+                country_code="gb",
+                max_days_old=30,
+                target_postings=20,
+                min_postings_threshold=2,
+                target_currency="GBP",
+            )
+        ),
+    )
+
+    class _FakeAIMessage:
+        tool_calls = [
+            {
+                "name": "search_adzuna_jobs",
+                "args": {"role": "Data Analyst", "location": "London, UK", "country": "gb"},
+                "id": "call-1",
+            }
+        ]
+
+    monkeypatch.setattr(nodes, "_build_fetch_tool_agent", lambda _s: (lambda _msgs: _FakeAIMessage()))
+    monkeypatch.setattr(
+        nodes,
+        "_build_batch_analyzer",
+        lambda _s: _StubAnalyzer(
+            BatchExtractionOutput(
+                batch_id=0,
+                extractions=[
+                    PostingSkillExtraction(posting_id="tc-1", is_relevant=True, skills=["SQL", "Python"]),
+                    PostingSkillExtraction(posting_id="tc-2", is_relevant=True, skills=["SQL", "Tableau"]),
+                ],
+            )
+        ),
+    )
+
+    class _TwoJobsStub:
+        def search_jobs(self, **kwargs: Any) -> AdzunaFetchResult:
+            return AdzunaFetchResult(
+                raw_results=[
+                    {
+                        "id": "tc-1",
+                        "title": "Data Analyst",
+                        "company": {"display_name": "DataCo"},
+                        "location": {"display_name": "London"},
+                        "description": "SQL and Python",
+                        "created": "2026-12-10T10:00:00Z",
+                    },
+                    {
+                        "id": "tc-2",
+                        "title": "BI Analyst",
+                        "company": {"display_name": "MetricCo"},
+                        "location": {"display_name": "London"},
+                        "description": "SQL and Tableau",
+                        "created": "2026-12-11T10:00:00Z",
+                    },
+                ],
+                total_available=2,
+                pages_fetched=1,
+            )
+
+    monkeypatch.setattr(job_search, "_create_adzuna_client", lambda _s: _TwoJobsStub())
+
+    result = graph.invoke(
+        create_initial_state(user_query="Data Analyst in London, UK"),
+        config=_fresh_config(),
+    )
+
+    assert result["workflow_status"] == "completed"
+    assert len(result["tool_calls_log"]) == 1
+    assert result["tool_calls_log"][0]["source"] == "llm_tool_call"
+    assert result["tool_calls_log"][0]["tool"] == "search_adzuna_jobs"
+
+
+def test_parallel_send_batching_handles_over_200_postings_with_synonym_merge(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """240 postings fan out across 6 parallel Send('analyze_batch') chunks and merge synonyms."""
+    monkeypatch.setenv("ENABLE_LLM_BATCH_ANALYSIS", "true")
+    monkeypatch.setenv("ANALYSIS_BATCH_SIZE", "40")
+    get_settings.cache_clear()
+
+    from app.schemas.report import BatchExtractionOutput, PostingSkillExtraction
+    from app.schemas.request import SearchPlan
+
+    monkeypatch.setattr(
+        nodes,
+        "_build_request_analyzer",
+        lambda _s: _StubAnalyzer(
+            RequestExtractionResult(role="Backend Engineer", location="London, UK", is_ambiguous=False)
+        ),
+    )
+    monkeypatch.setattr(
+        nodes,
+        "_build_search_planner",
+        lambda _s: _StubAnalyzer(
+            SearchPlan(
+                primary_role="Backend Engineer",
+                title_variants=["Backend Engineer"],
+                location="London, UK",
+                country_code="gb",
+                max_days_old=30,
+                target_postings=240,
+                min_postings_threshold=10,
+                target_currency="GBP",
+            )
+        ),
+    )
+
+    class _NoToolCallMsg:
+        tool_calls: list[dict[str, Any]] = []
+
+    monkeypatch.setattr(nodes, "_build_fetch_tool_agent", lambda _s: (lambda _m: _NoToolCallMsg()))
+
+    class _LargeClientStub:
+        def search_jobs(self, **kwargs: Any) -> AdzunaFetchResult:
+            raw = [
+                {
+                    "id": f"bulk-{i}",
+                    "title": "Backend Engineer",
+                    "company": {"display_name": f"TechCorp {i % 10}"},
+                    "location": {"display_name": "London, UK"},
+                    "description": "Python and Postgres backend services. Per annum.",
+                    "created": "2026-12-10T10:00:00Z",
+                    "salary_min": 70000,
+                    "salary_max": 90000,
+                    "salary_currency": "GBP",
+                }
+                for i in range(240)
+            ]
+            return AdzunaFetchResult(raw_results=raw, total_available=240, pages_fetched=5)
+
+    monkeypatch.setattr(job_search, "_create_adzuna_client", lambda _s: _LargeClientStub())
+
+    batch_indices_seen: list[int] = []
+
+    class _BatchStub:
+        def invoke(self, messages: Any) -> BatchExtractionOutput:
+            # Parse batch index and posting IDs directly from prompt payload
+            content = str(messages[-1].content)
+            import re as _re
+
+            idx_match = _re.search(r'"batch_id":\s*(\d+)', content)
+            b_idx = int(idx_match.group(1)) if idx_match else len(batch_indices_seen)
+            batch_indices_seen.append(b_idx)
+            pids = _re.findall(r"bulk-\d+", content)
+            # Emit "Postgres" in even batches and "PostgreSQL" in odd batches to test synonym merging!
+            db_label = "Postgres" if b_idx % 2 == 0 else "PostgreSQL"
+            return BatchExtractionOutput(
+                batch_id=b_idx,
+                extractions=[
+                    PostingSkillExtraction(
+                        posting_id=pid,
+                        is_relevant=True,
+                        skills=["Python", db_label],
+                    )
+                    for pid in dict.fromkeys(pids)
+                ],
+                synonym_merges={"Postgres": "PostgreSQL"},
+            )
+
+    monkeypatch.setattr(nodes, "_build_batch_analyzer", lambda _s: _BatchStub())
+
+    result = graph.invoke(
+        create_initial_state(user_query="Backend Engineer in London, UK"),
+        config=_fresh_config(),
+    )
+
+    assert result["workflow_status"] == "completed"
+    assert len(result["job_postings"]) == 240
+    assert len(result["batch_extractions"]) == 6
+    report = TalentMarketReport.model_validate(result["final_report"])
+    assert report.run_notes is not None
+    assert report.run_notes.batches_processed == 6
+    skill_map = {s.skill: s.mention_count for s in report.top_skills}
+    assert skill_map.get("PostgreSQL") == 240
+    assert "Postgres" not in skill_map
+
+
+def test_langgraph_store_recalls_user_preferences_across_threads(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """InMemoryStore saves currency/work_mode in thread 1 and recalls them automatically in thread 2."""
+    from langgraph.store.memory import InMemoryStore
+
+    isolated_graph = build_graph(checkpointer=MemorySaver(), store=InMemoryStore())
+
+    monkeypatch.setattr(
+        nodes,
+        "_build_request_analyzer",
+        lambda _s: _StubAnalyzer(
+            RequestExtractionResult(
+                role="Data Analyst",
+                location="London, UK",
+                currency="USD",
+                work_mode="remote",
+                is_ambiguous=False,
+            )
+        ),
+    )
+
+    _t1, res1 = start_workflow(
+        user_query="Remote Data Analyst in London in USD",
+        user_id="recruiter-pref-test",
+        target_graph=isolated_graph,
+    )
+    assert res1["workflow_status"] == "completed"
+    assert res1["currency"] == "USD"
+    assert res1["work_mode"] == "remote"
+
+    # Second session on a NEW thread_id without specifying currency or work_mode
+    monkeypatch.setattr(
+        nodes,
+        "_build_request_analyzer",
+        lambda _s: _StubAnalyzer(
+            RequestExtractionResult(
+                role="Python Engineer",
+                location="Berlin, Germany",
+                currency=None,
+                work_mode=None,
+                is_ambiguous=False,
+            )
+        ),
+    )
+    _t2, res2 = start_workflow(
+        user_query="Python Engineer in Berlin, Germany",
+        user_id="recruiter-pref-test",
+        target_graph=isolated_graph,
+    )
+    assert res2["workflow_status"] == "completed"
+    assert res2["recalled_preferences"] == {"currency": "USD", "work_mode": "remote"}
+    assert res2["currency"] == "USD"
+    assert res2["work_mode"] == "remote"
+    report2 = TalentMarketReport.model_validate(res2["final_report"])
+    assert report2.run_notes is not None
+    assert report2.run_notes.recalled_preferences == {"currency": "USD", "work_mode": "remote"}
+
+
+def test_optional_plan_approval_second_hitl_pause(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """When ENABLE_PLAN_APPROVAL_PAUSE=true, graph pauses after plan_search and resumes on approval."""
+    monkeypatch.setenv("ENABLE_PLAN_APPROVAL_PAUSE", "true")
+    get_settings.cache_clear()
+
+    monkeypatch.setattr(
+        nodes,
+        "_build_request_analyzer",
+        lambda _s: _StubAnalyzer(
+            RequestExtractionResult(role="Data Analyst", location="London, UK", is_ambiguous=False)
+        ),
+    )
+
+    thread_id, paused = start_workflow(user_query="Data Analyst in London, UK")
+    assert is_interrupted(paused)
+    payload = extract_interrupt_payload(paused)
+    assert payload is not None
+    assert payload["interrupt_type"] == "plan_approval"
+    assert payload["search_plan"]["primary_role"] == "Data Analyst"
+
+    completed = resume_workflow(thread_id, "approve")
+    assert not is_interrupted(completed)
+    assert completed["workflow_status"] == "completed"
+    assert completed["plan_approved"] is True
+
+
+def test_llm_structured_fallback_switches_model_on_malformed_or_failed_primary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """invoke_structured_with_fallback retries automatically with gemini_fallback_model on failure."""
+    from app.core import llm as llm_mod
+
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    monkeypatch.setenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash")
+    get_settings.cache_clear()
+    settings = get_settings()
+
+    attempted_models: list[str] = []
+
+    class _FakeModel:
+        def __init__(self, model_name: str) -> None:
+            self._model_name = model_name
+
+        def with_structured_output(self, _schema: Any) -> Any:
+            model_name = self._model_name
+
+            class _Runner:
+                def invoke(self, _msgs: Any) -> Any:
+                    if model_name == "gemini-3.5-flash-lite":
+                        raise RuntimeError("Primary model unavailable")
+                    return RequestExtractionResult(
+                        role="Data Analyst",
+                        location="Bangalore",
+                        is_ambiguous=False,
+                    )
+
+            return _Runner()
+
+    def _fake_factory(_settings: Settings, *, model_name: str | None = None) -> Any:
+        assert model_name is not None
+        attempted_models.append(model_name)
+        return _FakeModel(model_name)
+
+    monkeypatch.setattr(llm_mod, "create_gemini_chat_model", _fake_factory)
+
+    result, used_model = llm_mod.invoke_structured_with_fallback(
+        messages=build_request_analysis_messages("Data Analyst in Bangalore"),
+        schema=RequestExtractionResult,
+        settings=settings,
+    )
+    assert attempted_models == ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
+    assert used_model == "gemini-3.5-flash"
+    assert result.role == "Data Analyst"

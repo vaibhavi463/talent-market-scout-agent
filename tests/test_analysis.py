@@ -74,7 +74,9 @@ def _isolate_stage5_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GOOGLE_API_KEY", "mock-google-key")
     monkeypatch.setenv("ADZUNA_APP_ID", "mock-adzuna-id")
     monkeypatch.setenv("ADZUNA_APP_KEY", "mock-adzuna-key")
+    monkeypatch.setenv("ADZUNA_RETRY_BACKOFF_SECONDS", "0.0")
     monkeypatch.setenv("ENABLE_LLM_INSIGHTS", "false")
+    monkeypatch.setenv("ENABLE_LLM_BATCH_ANALYSIS", "false")
     yield
     get_settings.cache_clear()
 
@@ -91,7 +93,7 @@ def test_salary_analyzer_computes_min_max_mean_median_and_excludes_missing() -> 
         _posting("4", salary_min=None, salary_max=None),  # missing
     ]
 
-    result = analyze_salaries(postings)
+    result = analyze_salaries(postings, normalize_to_annual=False)
     assert result.total_postings == 4
     assert result.postings_with_salary == 3
     assert result.excluded_count == 1
@@ -147,7 +149,7 @@ def test_salary_analyzer_separates_currencies_periods_and_predicted_flags() -> N
         _posting("7", salary_min=85000, salary_max=95000, salary_currency="GBP", salary_is_predicted=True, description="Per annum"),
     ]
 
-    result = analyze_salaries(postings)
+    result = analyze_salaries(postings, normalize_to_annual=False)
     assert len(result.cohorts) == 4
     # Primary prefers explicit non-predicted cohort over predicted; both GBP and USD have n=2
     assert result.primary_statistics.is_predicted is False
@@ -309,7 +311,8 @@ def test_report_builder_and_exports_match_deterministic_outputs(tmp_path: Path) 
     md_str = export_report_markdown(report)
     assert "## 1. Executive Summary" in md_str
     assert "## 4. Salary Analysis" in md_str
-    assert "## 9. Limitations" in md_str
+    assert "## 9. Run Notes" in md_str
+    assert "### Limitations" in md_str
     assert "Alpha Ltd" in md_str
     assert "Partial retrieval" in md_str
 
@@ -375,7 +378,7 @@ def test_insights_generator_falls_back_when_gemini_ungrounded_or_fails(
             )
 
     monkeypatch.setattr(insights_generator, "_build_insights_llm", lambda _s: _HallucinatingLLM())
-    summary, _outlook, insights = generate_market_insights(
+    summary, _outlook, _recs, insights = generate_market_insights(
         role="Python Developer",
         location="London",
         data_quality=dq,
@@ -403,7 +406,7 @@ def test_insights_generator_falls_back_when_gemini_ungrounded_or_fails(
             )
 
     monkeypatch.setattr(insights_generator, "_build_insights_llm", lambda _s: _GroundedLLM())
-    summary2, _outlook2, insights2 = generate_market_insights(
+    summary2, _outlook2, _recs2, insights2 = generate_market_insights(
         role="Python Developer",
         location="London",
         data_quality=dq,
@@ -526,3 +529,100 @@ def test_stage5_graph_historical_errors_do_not_block_valid_execution(
     assert result["final_report"] is not None
     assert result["final_report"]["job_count"] == 0
     assert "Historical diagnostic entry" in result["errors"]
+
+
+def test_salary_analyzer_computes_p25_p75_disclosure_rate_annualization_and_fx() -> None:
+    """Computes middle 50% (P25-P75), pay disclosure %, hourly->annual x2080, country currency, and FX."""
+    postings = [
+        _posting("1", salary_min=100000, salary_max=120000, salary_currency=None, description="Annual salary"),
+        _posting("2", salary_min=120000, salary_max=140000, salary_currency=None, description="Annual salary"),
+        _posting("3", salary_min=140000, salary_max=160000, salary_currency=None, description="Annual salary"),
+        _posting("4", salary_min=60, salary_max=80, salary_currency=None, description="Hourly rate per hour"),
+        _posting("5", salary_min=None, salary_max=None, salary_currency=None, description="No pay listed"),
+    ]
+    res = analyze_salaries(
+        postings,
+        country_code="us",
+        target_currency="GBP",
+        normalize_to_annual=True,
+    )
+    assert res.pay_disclosure_rate_pct == 80.0
+    assert res.primary_statistics.status == "available"
+    assert res.primary_statistics.currency == "GBP"
+    assert res.primary_statistics.sample_size == 4
+    assert res.primary_statistics.p25_salary is not None
+    assert res.primary_statistics.p75_salary is not None
+    assert res.primary_statistics.p25_salary <= res.primary_statistics.median_salary <= res.primary_statistics.p75_salary
+    assert any("2,080" in note or "annual" in note.lower() for note in res.conversion_assumptions)
+    assert any("FX" in note or "Converted USD to GBP" in note for note in res.conversion_assumptions)
+
+
+def test_demand_analyzer_computes_posting_recency_metrics() -> None:
+    """Demand analyzer computes 7d/14d/30d posting recency counts and median posting age."""
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime.now(timezone.utc)
+    postings = [
+        JobPosting(
+            provider="adzuna",
+            provider_job_id="r1",
+            title="Data Analyst",
+            company="CoA",
+            location="Bangalore",
+            created_at=(now - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        ),
+        JobPosting(
+            provider="adzuna",
+            provider_job_id="r2",
+            title="Data Analyst",
+            company="CoB",
+            location="Bangalore",
+            created_at=(now - timedelta(days=10)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        ),
+        JobPosting(
+            provider="adzuna",
+            provider_job_id="r3",
+            title="Data Analyst",
+            company="CoC",
+            location="Bangalore",
+            created_at=(now - timedelta(days=25)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        ),
+    ]
+    demand = analyze_demand(postings, employer_analysis=analyze_employers(postings))
+    assert demand.recency.postings_with_dates == 3
+    assert demand.recency.posted_last_7_days == 1
+    assert demand.recency.posted_last_14_days == 2
+    assert demand.recency.posted_last_30_days == 3
+    assert demand.recency.median_posting_age_days is not None
+    assert 9.0 <= demand.recency.median_posting_age_days <= 11.0
+
+
+def test_confidence_tags_and_hiring_outlook_enum_classification() -> None:
+    """assign_confidence and build_market_report enforce documented thresholds and HiringOutlook enum."""
+    from app.analysis.insights_generator import assign_confidence
+
+    level_high, _ = assign_confidence(25, 30)
+    level_med, _ = assign_confidence(10, 12)
+    level_low, _ = assign_confidence(3, 4)
+    level_downgraded, _ = assign_confidence(25, 30, partial_results=True)
+
+    assert level_high == "High"
+    assert level_med == "Medium"
+    assert level_low == "Low"
+    assert level_downgraded == "Medium"
+
+    postings = [
+        _posting(str(i), company=f"Employer {i % 5}", salary_min=70000 + i * 1000, salary_max=90000 + i * 1000)
+        for i in range(22)
+    ]
+    report = build_market_report(
+        postings,
+        search_params={"role": "Python Developer", "location": "London"},
+        search_metadata={"provider": "adzuna", "raw_result_count": 22, "unique_result_count": 22},
+        use_llm_insights=False,
+    )
+    assert report.outlook is not None
+    assert report.outlook.rating in {"Favourable", "Competitive", "Hard to fill"}
+    assert report.recommendations is not None
+    assert report.recommendations.suggested_job_title == "Python Developer"
+    assert any(i.confidence == "High" for i in report.market_insights)

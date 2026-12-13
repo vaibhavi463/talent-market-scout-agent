@@ -83,7 +83,9 @@ def _isolate_ui_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GOOGLE_API_KEY", "mock-ui-google-key")
     monkeypatch.setenv("ADZUNA_APP_ID", "mock-ui-adzuna-id")
     monkeypatch.setenv("ADZUNA_APP_KEY", "mock-ui-adzuna-key")
+    monkeypatch.setenv("ADZUNA_RETRY_BACKOFF_SECONDS", "0.0")
     monkeypatch.setenv("ENABLE_LLM_INSIGHTS", "false")
+    monkeypatch.setenv("ENABLE_LLM_BATCH_ANALYSIS", "false")
     yield
     get_settings.cache_clear()
 
@@ -128,7 +130,7 @@ def test_streamlit_request_submission_renders_report_and_does_not_rerun_on_refre
     assert at.session_state["is_demo_mode"] is False
     assert at.session_state["workflow_phase"] == "completed"
     assert len(gemini_stub.calls) == 1
-    assert any("Market Intelligence Report" in h.value for h in at.header)
+    assert any("Talent Market Brief" in h.value for h in at.header)
 
     # Triggering an unrelated Streamlit rerun must NOT re-execute the workflow!
     at.run()
@@ -186,7 +188,7 @@ def test_streamlit_clarification_and_multi_round_resume_same_thread_id(
     assert report.role == "Python Backend Developer"
     assert report.location == "London, UK"
     assert report.job_count == 1
-    assert len(gemini_stub.calls) == 1  # Gemini never re-ran after clarification
+    assert len(gemini_stub.calls) == 3  # Initial analysis + 2 clarification-merge rounds on same thread
 
 
 def test_streamlit_demo_mode_and_report_downloads(
@@ -208,7 +210,7 @@ def test_streamlit_demo_mode_and_report_downloads(
     parsed_json = json.loads(downloads["json_data"])
     assert parsed_json["job_count"] == 3
     assert any("demo fixture dataset only" in lim.lower() for lim in parsed_json["limitations"])
-    assert "# Talent Market Intelligence Report:" in downloads["markdown_data"]
+    assert "# Talent Market Brief:" in downloads["markdown_data"]
     assert "offline demo fixture data" in downloads["markdown_data"].lower()
     assert "mock-ui-google-key" not in downloads["json_data"]
     assert "mock-ui-adzuna-key" not in downloads["markdown_data"]
@@ -359,3 +361,62 @@ def test_ui_sessions_remain_isolated_across_distinct_browser_states(
         "role": "ML Engineer",
         "location": "Toronto",
     }
+
+
+def test_streamlit_renders_multi_question_hitl_outlook_recommendations_and_confidence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """UI renders 1-3 HITL questions, Hiring Outlook, Recommendations, and confidence tags cleanly."""
+
+    class _MultiStepStub:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def invoke(self, _msgs: Any) -> RequestExtractionResult:
+            self.calls += 1
+            if self.calls == 1:
+                return RequestExtractionResult(
+                    role="Engineer",
+                    location="Texas",
+                    is_ambiguous=True,
+                    ambiguous_fields=["role", "location"],
+                    clarification_questions=[
+                        "Which engineering discipline should I focus on?",
+                        "Which city in Texas (e.g., Austin, Dallas, Houston)?",
+                    ],
+                )
+            return RequestExtractionResult(
+                role="Software Engineer",
+                location="Austin, Texas",
+                currency="USD",
+                is_ambiguous=False,
+            )
+
+    monkeypatch.setattr(nodes, "_build_request_analyzer", lambda _s: _MultiStepStub())
+    monkeypatch.setattr(
+        job_search,
+        "_create_adzuna_client",
+        lambda _s: _mock_adzuna_jobs([_sample_adzuna_item("u1"), _sample_adzuna_item("u2")]),
+    )
+
+    at = AppTest.from_file(APP_PATH, default_timeout=10)
+    at.run()
+    at.text_area(key="query_input").set_value("Engineer, Texas")
+    _click_button(at, "Analyze Market")
+    at.run()
+
+    assert not at.exception
+    assert at.session_state["workflow_phase"] == "waiting_for_clarification"
+    assert any("Which engineering discipline" in m.value for m in at.markdown)
+
+    at.text_input(key="clarification_widget_input").set_value(
+        "Software Engineer in Austin, Texas, USD"
+    )
+    _click_button(at, "Submit Clarification")
+    at.run()
+
+    assert not at.exception
+    assert at.session_state["workflow_phase"] == "completed"
+    assert any("Talent Market Brief" in h.value for h in at.header)
+    assert any("Actionable Recommendations" in m.value for m in at.markdown)
+    assert any("confidence" in m.value.lower() for m in at.markdown)

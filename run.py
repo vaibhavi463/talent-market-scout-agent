@@ -1,4 +1,4 @@
-"""Stage 5 interactive terminal entry point for the Talent Market Scout Agent."""
+"""Interactive terminal entry point for the Talent Market Scout Agent."""
 
 import json
 import sys
@@ -13,19 +13,39 @@ from app.agent.session import (
     start_workflow,
 )
 from app.analysis.report_builder import build_demo_fixture_report
-from app.analysis.report_exporter import save_report_files
+from app.analysis.report_exporter import (
+    export_report_json,
+    export_report_markdown,
+    save_report_files,
+)
 from app.core.config import ConfigurationError, Settings, get_settings
 from app.schemas.report import TalentMarketReport
 
-DEFAULT_SAMPLE_QUERY = "Find software jobs in Germany."
+DEFAULT_SAMPLE_QUERY = "Data Analyst, Bangalore"
 MAX_DISPLAY_POSTINGS = 5
 
 
-def _parse_cli_args(argv: list[str]) -> tuple[bool, str]:
-    """Extract optional --demo-fixture flag and CLI query string."""
-    use_demo = "--demo-fixture" in argv
-    query_parts = [arg for arg in argv if arg != "--demo-fixture"]
-    return use_demo, " ".join(query_parts).strip()
+def _parse_cli_args(argv: list[str]) -> tuple[bool, Optional[str], str]:
+    """Extract optional --demo-fixture, --save-sample <name>, and CLI query string."""
+    use_demo = False
+    save_sample: Optional[str] = None
+    query_parts: list[str] = []
+
+    idx = 0
+    while idx < len(argv):
+        token = argv[idx]
+        if token == "--demo-fixture":
+            use_demo = True
+        elif token == "--save-sample" and idx + 1 < len(argv):
+            save_sample = argv[idx + 1].strip()
+            idx += 1
+        elif token.startswith("--save-sample="):
+            save_sample = token.split("=", 1)[1].strip()
+        else:
+            query_parts.append(token)
+        idx += 1
+
+    return use_demo, save_sample or None, " ".join(query_parts).strip()
 
 
 def _prompt_initial_query(
@@ -45,13 +65,17 @@ def _prompt_initial_query(
 
 
 def _display_results_summary(result: dict[str, Any]) -> None:
-    """Print concise search metadata, sample job postings, and any errors safely."""
+    """Print concise search plan, metadata, sample job postings, and any errors safely."""
     metadata = result.get("search_metadata") or {}
     postings = result.get("job_postings") or []
     errors = result.get("errors") or []
 
     print("\n=== Search Parameters ===")
     print(json.dumps(result.get("search_params", {}), indent=2))
+
+    if result.get("search_plan"):
+        print("\n=== Search Plan ===")
+        print(json.dumps(result["search_plan"], indent=2))
 
     print("\n=== Search Metadata ===")
     print(json.dumps(metadata, indent=2))
@@ -79,32 +103,83 @@ def _display_results_summary(result: dict[str, Any]) -> None:
             print(f"- {err}")
 
 
+def _save_sample_bundle(
+    report: TalentMarketReport,
+    sample_name: str,
+    user_query: str,
+    clarification_history: list[dict[str, Any]],
+) -> Path:
+    """Persist a submission sample bundle (brief.json, brief.md, and optional Q&A transcript)."""
+    target_dir = Path("samples") / sample_name
+    target_dir.mkdir(parents=True, exist_ok=True)
+    (target_dir / "brief.json").write_text(export_report_json(report), encoding="utf-8")
+    (target_dir / "brief.md").write_text(export_report_markdown(report), encoding="utf-8")
+
+    if clarification_history:
+        lines = [
+            f"# Clarification Transcript — {sample_name}",
+            "",
+            f"- **Initial Request:** `{user_query}`",
+            f"- **Resolved Role:** `{report.role}`",
+            f"- **Resolved Location:** `{report.location}`",
+            "",
+            "## Interaction Log",
+            "",
+        ]
+        for entry in clarification_history:
+            attempt = entry.get("attempt", 1)
+            questions = entry.get("questions") or []
+            answer = entry.get("answer", "")
+            lines.append(f"### Round {attempt}")
+            for idx, q in enumerate(questions, start=1):
+                lines.append(f"- **Agent Q{idx}:** {q}")
+            lines.append(f"- **User Answer:** {answer}")
+            lines.append("")
+        (target_dir / "clarification_transcript.md").write_text(
+            "\n".join(lines), encoding="utf-8"
+        )
+
+    return target_dir
+
+
 def _display_market_report(
     report: TalentMarketReport,
     *,
     output_dir: str | Path,
     prefix: str = "talent_market_report",
 ) -> tuple[Path, Path]:
-    """Render Stage 5 market report highlights and save JSON/Markdown exports."""
-    print("\n=== Stage 5 Market Intelligence Report ===")
+    """Render Talent Market Brief highlights and save JSON/Markdown exports."""
+    print("\n=== Talent Market Brief ===")
+    print(f"Summary: {report.market_summary}")
     print(f"Unique postings analyzed: {report.job_count}")
 
-    if report.job_count == 0:
-        print("Analysis notice: 0 job postings retrieved; market metrics are unavailable.")
+    if report.outlook is not None:
+        print(f"Hiring Outlook: {report.outlook.rating} — {report.outlook.reason}")
+
+    if report.recommendations is not None:
+        rec = report.recommendations
+        print("\nRecommendations:")
+        print(f"- Suggested Job Title: {rec.suggested_job_title}")
+        print(f"- Suggested Salary Band: {rec.salary_band}")
+        if rec.top_skills_to_lead_with:
+            print(f"- Top Skills for JD: {', '.join(rec.top_skills_to_lead_with)}")
 
     sal = report.salary_statistics
     if sal.status == "available" and sal.min_salary is not None:
         curr = sal.currency or "Unspecified Currency"
         period = sal.salary_period or "unspecified"
+        p25_str = f"{sal.p25_salary:,.0f}" if sal.p25_salary is not None else "N/A"
+        p75_str = f"{sal.p75_salary:,.0f}" if sal.p75_salary is not None else "N/A"
         print(
-            f"Salary statistics ({curr}, {period}, n={sal.sample_size}): "
-            f"min={sal.min_salary:,.2f}, median={sal.median_salary:,.2f}, "
-            f"mean={sal.mean_salary:,.2f}, max={sal.max_salary:,.2f}"
+            f"\nSalary ({curr}, {period}, n={sal.sample_size}, "
+            f"disclosure={report.salary_analysis.pay_disclosure_rate_pct:.1f}%): "
+            f"median={sal.median_salary:,.0f}, middle 50%={p25_str}–{p75_str}, "
+            f"range={sal.min_salary:,.0f}–{sal.max_salary:,.0f}"
         )
     else:
-        print(f"Salary statistics (n={sal.sample_size}): {report.salary_analysis.summary_note}")
+        print(f"\nSalary (n={sal.sample_size}): {report.salary_analysis.summary_note}")
 
-    print("\nTop Requested Skills:")
+    print("\nTop Mentioned Skills:")
     if report.top_skills:
         for skill in report.top_skills[:8]:
             print(
@@ -122,12 +197,25 @@ def _display_market_report(
     else:
         print("- No named employers available.")
 
-    print("\nHiring Demand Indicators:")
+    print("\nHiring Demand & Recency:")
     print(f"- {report.hiring_demand.demand_outlook}")
+    if report.hiring_demand.recency is not None:
+        print(f"- {report.hiring_demand.recency.recency_summary}")
 
-    print("\nEvidence-Based Insights:")
+    print("\nConfidence-Tagged Insights:")
     for insight in report.market_insights:
-        print(f"- [{insight.source}] {insight.title}: {insight.insight}")
+        print(
+            f"- [{insight.confidence} | n={insight.posting_count}] "
+            f"{insight.title}: {insight.insight}"
+        )
+
+    if report.run_notes is not None:
+        rn = report.run_notes
+        print(
+            f"\nRun Notes: fetched={rn.postings_fetched}, deduped={rn.postings_deduplicated}, "
+            f"analyzed={rn.postings_analyzed}, tool_calls={rn.tool_calls_count}, "
+            f"retries={rn.search_retries}, batches={rn.batches_processed}"
+        )
 
     print("\nDataset Limitations:")
     for lim in report.limitations or report.data_limitations:
@@ -140,7 +228,7 @@ def _display_market_report(
 
 
 def _run_demo_fixture(settings: Settings) -> int:
-    """Run a clearly labelled Stage 5 fixture demonstration when live keys are absent."""
+    """Run a clearly labelled offline fixture demonstration when live keys are absent."""
     print("\n[DEMO FIXTURE MODE — NOT LIVE ADZUNA OR GEMINI API RESULTS]")
     _postings, _metadata, report = build_demo_fixture_report(settings=settings)
     _display_market_report(
@@ -157,17 +245,17 @@ def main(
     input_fn: Callable[[str], str] = input,
     output_dir: Optional[str | Path] = None,
 ) -> int:
-    """Run the Stage 5 interactive HITL, Adzuna retrieval, and market reporting workflow."""
+    """Run the interactive HITL, tool-calling Adzuna retrieval, and market brief workflow."""
     try:
         settings = get_settings()
-        use_demo, cli_query = _parse_cli_args(sys.argv[1:])
+        use_demo, save_sample, cli_query = _parse_cli_args(sys.argv[1:])
 
         if use_demo:
             return _run_demo_fixture(settings)
 
         query = _prompt_initial_query(user_query, cli_query, input_fn)
 
-        print("=== Talent Market Scout Agent (Stage 5 — Market Intelligence) ===")
+        print("=== Talent Market Scout Agent ===")
         print("Configuration summary:", json.dumps(settings.safe_summary(), indent=2))
         print(f"User query: {query}")
 
@@ -180,7 +268,7 @@ def main(
             print(
                 "[Notice] ADZUNA_APP_ID / ADZUNA_APP_KEY are not configured in `.env`. "
                 "Set both keys to fetch real job advertisements from Adzuna "
-                "(or pass --demo-fixture to preview Stage 5 report export)."
+                "(or pass --demo-fixture to preview report export)."
             )
 
         thread_id, result = start_workflow(user_query=query)
@@ -188,11 +276,16 @@ def main(
 
         while is_interrupted(result):
             payload = extract_interrupt_payload(result) or {}
-            question = payload.get("question") or "Please provide the missing details."
+            questions = payload.get("questions") or [
+                payload.get("question") or "Please provide the missing details."
+            ]
             attempt = payload.get("attempt", 1)
             max_attempts = payload.get("max_attempts", settings.max_clarification_attempts)
 
-            print(f"\nAgent (clarification {attempt}/{max_attempts}): {question}")
+            print(f"\nAgent (clarification {attempt}/{max_attempts}):")
+            for idx, q in enumerate(questions, start=1):
+                print(f"  {idx}. {q}")
+
             try:
                 user_answer = input_fn("User: ")
             except EOFError:
@@ -211,7 +304,7 @@ def main(
 
         status = result.get("workflow_status")
         if status == "completed":
-            print("\nAgent: Request validated, job postings retrieved, and market report generated.")
+            print("\nAgent: Request validated, job postings retrieved, and market brief generated.")
             _display_results_summary(result)
             raw_report = result.get("final_report")
             if raw_report:
@@ -220,6 +313,14 @@ def main(
                     report,
                     output_dir=output_dir or settings.reports_output_dir,
                 )
+                if save_sample:
+                    sample_dir = _save_sample_bundle(
+                        report,
+                        sample_name=save_sample,
+                        user_query=query,
+                        clarification_history=list(result.get("clarification_history") or []),
+                    )
+                    print(f"Saved sample bundle to: {sample_dir}")
         elif status == "max_attempts_exceeded":
             print("\n=== Clarification Limit Reached ===")
             print(result.get("clarification_question") or "Maximum attempts reached.")

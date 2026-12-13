@@ -1,0 +1,3173 @@
+{
+  "report_generated_at": "2026-12-13T10:42:06Z",
+  "role": "Software Engineer",
+  "location": "Austin, Texas",
+  "search_parameters": {
+    "role": "Software Engineer",
+    "location": "Austin, Texas",
+    "currency": "USD"
+  },
+  "search_plan": {
+    "primary_role": "Software Engineer",
+    "title_variants": [
+      "Software Engineer",
+      "Software Developer",
+      "Full Stack Engineer"
+    ],
+    "location": "Austin, Texas",
+    "country_code": "us",
+    "max_days_old": 30,
+    "target_postings": 100,
+    "min_postings_threshold": 10,
+    "employment_type": null,
+    "work_mode": null,
+    "target_currency": "USD",
+    "rationale": "Gather a robust sample of Software Engineer postings in Austin using common title variants to analyze current market compensation and demand."
+  },
+  "provider": "adzuna",
+  "retrieval_metadata": {
+    "provider": "adzuna",
+    "country": "us",
+    "total_available": 1040,
+    "pages_fetched": 12,
+    "raw_result_count": 580,
+    "partial_results": false,
+    "search_retries": 0,
+    "unique_result_count": 505
+  },
+  "market_summary": "Analyzed 501 unique postings for Software Engineer in Austin, Texas. Pay disclosed on 501 of 501 postings (100.0%). Primary cohort (n=110, USD annual): median 169,050, middle 50% 135,000–197,750. Hiring outlook is Hard to fill: Thin/specialized snapshot (501 unique postings, 51.1% senior/lead titles); expect longer time-to-fill and targeted sourcing.",
+  "job_count": 501,
+  "market_insights": [
+    {
+      "title": "Demand Volume & Posting Freshness",
+      "insight": "Analyzed 501 unique postings out of 1040 listings reported by the provider for Software Engineer in Austin, Texas. 313 of 501 dated postings (62.5%) were posted in the last 14 days (198 in last 7 days, 492 in last 30 days); median posting age is 8.8 days.",
+      "confidence": "High",
+      "posting_count": 501,
+      "confidence_reason": "Backed by 501 postings (100.0% coverage) from complete retrieval.",
+      "supporting_evidence": [
+        "unique_postings=501",
+        "posted_last_14_days=313",
+        "partial_results=False"
+      ],
+      "source": "deterministic"
+    },
+    {
+      "title": "Compensation Distribution & Pay Transparency",
+      "insight": "Pay is disclosed on 501 of 501 postings (100.0%). Across 110 comparable USD annual postings, median pay is 169,050 with middle 50% from 135,000 to 197,750 (full range 2,000–1,297,920,000).",
+      "confidence": "Medium",
+      "posting_count": 110,
+      "confidence_reason": "Backed by 110 postings with caveat (22.0% coverage (<40%)).",
+      "supporting_evidence": [
+        "salary_sample_size=110",
+        "pay_disclosure_rate=100.0%"
+      ],
+      "source": "deterministic"
+    },
+    {
+      "title": "Most Frequently Mentioned Skills",
+      "insight": "Top skills mentioned in job postings across 501 analyzed listings: Java (39/501, 7.8%), Artificial Intelligence (35/501, 7.0%), Collaboration (25/501, 5.0%).",
+      "confidence": "High",
+      "posting_count": 501,
+      "confidence_reason": "Backed by 501 postings (100.0% coverage) from complete retrieval.",
+      "supporting_evidence": [
+        "analyzed_postings=501",
+        "extraction_method=llm_batched"
+      ],
+      "source": "deterministic"
+    },
+    {
+      "title": "Active Hiring Employers in Retrieved Dataset",
+      "insight": "Named employers cover 501 of 501 retrieved postings across 213 organizations; leading counts include Oracle (65 postings, 13.0%), Charles Schwab (26 postings, 5.2%), Amazon (23 postings, 4.6%).",
+      "confidence": "High",
+      "posting_count": 501,
+      "confidence_reason": "Backed by 501 postings (100.0% coverage) from complete retrieval.",
+      "supporting_evidence": [
+        "unique_employers=213",
+        "postings_with_employer=501/501"
+      ],
+      "source": "deterministic"
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Software Engineer",
+    "salary_band": "USD 135,000 – 197,750 / annual (middle 50%, median 169,050, n=110)",
+    "top_skills_to_lead_with": [
+      "Java",
+      "Artificial Intelligence",
+      "Collaboration",
+      "C++",
+      "Problem Solving"
+    ],
+    "rationale": "Lead the job description with Java, Artificial Intelligence, Collaboration; recommendations reflect 501 analyzed postings and 100.0% salary disclosure rate."
+  },
+  "outlook": {
+    "rating": "Hard to fill",
+    "reason": "Thin/specialized snapshot (501 unique postings, 51.1% senior/lead titles); expect longer time-to-fill and targeted sourcing."
+  },
+  "hiring_outlook": "Hard to fill: Thin/specialized snapshot (501 unique postings, 51.1% senior/lead titles); expect longer time-to-fill and targeted sourcing.",
+  "run_notes": {
+    "questions_and_answers": [
+      {
+        "attempt": 1,
+        "questions": [
+          "Could you specify the exact engineering role or discipline you are hiring for?",
+          "Do you want a specific city or metro area in Texas, or are you looking across the entire state?"
+        ],
+        "answer": "Software Engineer in Austin, Texas, USD"
+      }
+    ],
+    "postings_fetched": 580,
+    "postings_deduplicated": 501,
+    "postings_analyzed": 501,
+    "search_retries": 0,
+    "broadening_applied": [],
+    "tool_calls_count": 3,
+    "batches_processed": 13,
+    "assumptions": [
+      "Inferred currency USD from Adzuna country endpoint 'us' for 501 postings omitting salary_currency.",
+      "Converted daily rates to annual assuming 260 working days/year (2 postings).",
+      "Converted hourly rates to annual assuming 2,080 working hours/year (7 postings).",
+      "Converted monthly rates to annual assuming 12 months/year (1 postings).",
+      "Converted weekly rates to annual assuming 52 weeks/year (10 postings).",
+      "Treated postings without an explicit pay period as annual salaries (474 postings)."
+    ],
+    "recalled_preferences": {},
+    "confidence_thresholds": {
+      "High": ">=20 backing postings, >=40% coverage, complete non-partial retrieval",
+      "Medium": "5-19 backing postings, or >=20 postings with <40% coverage / partial retrieval / broadening",
+      "Low": "<5 backing postings or insufficient comparable observations"
+    }
+  },
+  "limitations": [
+    "Data reflects a single adzuna API snapshot (often snippet-only descriptions) rather than the entire labor market."
+  ],
+  "data_limitations": [
+    "Data reflects a single adzuna API snapshot (often snippet-only descriptions) rather than the entire labor market."
+  ],
+  "data_quality": {
+    "total_retrieved_postings": 580,
+    "unique_postings": 501,
+    "postings_with_salary": 501,
+    "postings_with_descriptions": 501,
+    "postings_with_employer": 501,
+    "salary_excluded_count": 0,
+    "skills_excluded_count": 0,
+    "employer_excluded_count": 0,
+    "exclusion_reasons": {},
+    "partial_results": false
+  },
+  "salary_statistics": {
+    "currency": "USD",
+    "salary_period": "annual",
+    "is_predicted": false,
+    "min_salary": 2000.0,
+    "p25_salary": 135000.0,
+    "median_salary": 169050.0,
+    "p75_salary": 197750.0,
+    "mean_salary": 10143218.45,
+    "max_salary": 1297920000.0,
+    "sample_size": 110,
+    "status": "available",
+    "note": "Computed across 110 comparable postings (USD, annual period, explicitly reported)."
+  },
+  "salary_analysis": {
+    "primary_statistics": {
+      "currency": "USD",
+      "salary_period": "annual",
+      "is_predicted": false,
+      "min_salary": 2000.0,
+      "p25_salary": 135000.0,
+      "median_salary": 169050.0,
+      "p75_salary": 197750.0,
+      "mean_salary": 10143218.45,
+      "max_salary": 1297920000.0,
+      "sample_size": 110,
+      "status": "available",
+      "note": "Computed across 110 comparable postings (USD, annual period, explicitly reported)."
+    },
+    "cohorts": [
+      {
+        "currency": "USD",
+        "salary_period": "annual",
+        "is_predicted": true,
+        "min_salary": 40440.72,
+        "p25_salary": 123045.95,
+        "median_salary": 154763.1,
+        "p75_salary": 195339.95,
+        "mean_salary": 5098928.67,
+        "max_salary": 366405582.4,
+        "sample_size": 391,
+        "status": "available",
+        "note": "Computed across 391 comparable postings (USD, annual period, predicted)."
+      },
+      {
+        "currency": "USD",
+        "salary_period": "annual",
+        "is_predicted": false,
+        "min_salary": 2000.0,
+        "p25_salary": 135000.0,
+        "median_salary": 169050.0,
+        "p75_salary": 197750.0,
+        "mean_salary": 10143218.45,
+        "max_salary": 1297920000.0,
+        "sample_size": 110,
+        "status": "available",
+        "note": "Computed across 110 comparable postings (USD, annual period, explicitly reported)."
+      }
+    ],
+    "target_currency": "USD",
+    "target_period": "annual",
+    "pay_disclosure_rate_pct": 100.0,
+    "conversion_assumptions": [
+      "Inferred currency USD from Adzuna country endpoint 'us' for 501 postings omitting salary_currency.",
+      "Converted daily rates to annual assuming 260 working days/year (2 postings).",
+      "Converted hourly rates to annual assuming 2,080 working hours/year (7 postings).",
+      "Converted monthly rates to annual assuming 12 months/year (1 postings).",
+      "Converted weekly rates to annual assuming 52 weeks/year (10 postings).",
+      "Treated postings without an explicit pay period as annual salaries (474 postings)."
+    ],
+    "total_postings": 501,
+    "postings_with_salary": 501,
+    "excluded_count": 0,
+    "exclusion_reasons": {},
+    "has_sufficient_data": true,
+    "summary_note": "Pay disclosed on 501 of 501 postings (100.0%). Primary cohort (n=110, USD annual): median 169,050, middle 50% 135,000–197,750."
+  },
+  "top_skills": [
+    {
+      "skill": "Java",
+      "mention_count": 39,
+      "share_percentage": 7.8,
+      "category": "technical",
+      "denominator": 501
+    },
+    {
+      "skill": "Artificial Intelligence",
+      "mention_count": 35,
+      "share_percentage": 7.0,
+      "category": "technical",
+      "denominator": 501
+    },
+    {
+      "skill": "Collaboration",
+      "mention_count": 25,
+      "share_percentage": 5.0,
+      "category": "soft",
+      "denominator": 501
+    },
+    {
+      "skill": "C++",
+      "mention_count": 22,
+      "share_percentage": 4.4,
+      "category": "technical",
+      "denominator": 501
+    },
+    {
+      "skill": "Problem Solving",
+      "mention_count": 21,
+      "share_percentage": 4.2,
+      "category": "soft",
+      "denominator": 501
+    },
+    {
+      "skill": "Python",
+      "mention_count": 18,
+      "share_percentage": 3.6,
+      "category": "technical",
+      "denominator": 501
+    },
+    {
+      "skill": "Software Development",
+      "mention_count": 17,
+      "share_percentage": 3.4,
+      "category": "technical",
+      "denominator": 501
+    },
+    {
+      "skill": "Full-Stack Engineering",
+      "mention_count": 15,
+      "share_percentage": 3.0,
+      "category": "technical",
+      "denominator": 501
+    },
+    {
+      "skill": "Linux",
+      "mention_count": 15,
+      "share_percentage": 3.0,
+      "category": "technical",
+      "denominator": 501
+    },
+    {
+      "skill": "Communication",
+      "mention_count": 14,
+      "share_percentage": 2.8,
+      "category": "soft",
+      "denominator": 501
+    },
+    {
+      "skill": "LLM / GenAI",
+      "mention_count": 14,
+      "share_percentage": 2.8,
+      "category": "technical",
+      "denominator": 501
+    },
+    {
+      "skill": "AWS",
+      "mention_count": 12,
+      "share_percentage": 2.4,
+      "category": "technical",
+      "denominator": 501
+    },
+    {
+      "skill": "Machine Learning",
+      "mention_count": 12,
+      "share_percentage": 2.4,
+      "category": "technical",
+      "denominator": 501
+    },
+    {
+      "skill": "Cloud Computing",
+      "mention_count": 11,
+      "share_percentage": 2.2,
+      "category": "technical",
+      "denominator": 501
+    },
+    {
+      "skill": "Salesforce",
+      "mention_count": 11,
+      "share_percentage": 2.2,
+      "category": "technical",
+      "denominator": 501
+    }
+  ],
+  "skill_demand": {
+    "technical_skills": [
+      {
+        "skill": "Java",
+        "mention_count": 39,
+        "share_percentage": 7.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Artificial Intelligence",
+        "mention_count": 35,
+        "share_percentage": 7.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "C++",
+        "mention_count": 22,
+        "share_percentage": 4.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Python",
+        "mention_count": 18,
+        "share_percentage": 3.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Development",
+        "mention_count": 17,
+        "share_percentage": 3.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Full-Stack Engineering",
+        "mention_count": 15,
+        "share_percentage": 3.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Linux",
+        "mention_count": 15,
+        "share_percentage": 3.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "LLM / GenAI",
+        "mention_count": 14,
+        "share_percentage": 2.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AWS",
+        "mention_count": 12,
+        "share_percentage": 2.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Machine Learning",
+        "mention_count": 12,
+        "share_percentage": 2.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Cloud Computing",
+        "mention_count": 11,
+        "share_percentage": 2.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Salesforce",
+        "mention_count": 11,
+        "share_percentage": 2.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": ".NET",
+        "mention_count": 10,
+        "share_percentage": 2.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Full Stack Engineering",
+        "mention_count": 10,
+        "share_percentage": 2.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "React",
+        "mention_count": 9,
+        "share_percentage": 1.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AI agents",
+        "mention_count": 8,
+        "share_percentage": 1.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "SQL",
+        "mention_count": 8,
+        "share_percentage": 1.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "TypeScript",
+        "mention_count": 8,
+        "share_percentage": 1.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "crypto",
+        "mention_count": 7,
+        "share_percentage": 1.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "derivatives",
+        "mention_count": 7,
+        "share_percentage": 1.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "equities",
+        "mention_count": 7,
+        "share_percentage": 1.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "prediction markets",
+        "mention_count": 7,
+        "share_percentage": 1.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "SaaS",
+        "mention_count": 7,
+        "share_percentage": 1.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Engineering",
+        "mention_count": 7,
+        "share_percentage": 1.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Automation",
+        "mention_count": 6,
+        "share_percentage": 1.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "C#",
+        "mention_count": 6,
+        "share_percentage": 1.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "JavaScript",
+        "mention_count": 6,
+        "share_percentage": 1.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "stablecoins",
+        "mention_count": 6,
+        "share_percentage": 1.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Android",
+        "mention_count": 5,
+        "share_percentage": 1.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Angular",
+        "mention_count": 5,
+        "share_percentage": 1.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Distributed Systems",
+        "mention_count": 5,
+        "share_percentage": 1.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Embedded Software",
+        "mention_count": 5,
+        "share_percentage": 1.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Web Applications",
+        "mention_count": 5,
+        "share_percentage": 1.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "APIs",
+        "mention_count": 4,
+        "share_percentage": 0.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Cloud-Native",
+        "mention_count": 4,
+        "share_percentage": 0.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Data Science",
+        "mention_count": 4,
+        "share_percentage": 0.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Full Stack Development",
+        "mention_count": 4,
+        "share_percentage": 0.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Kafka",
+        "mention_count": 4,
+        "share_percentage": 0.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Kubernetes",
+        "mention_count": 4,
+        "share_percentage": 0.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Microservices",
+        "mention_count": 4,
+        "share_percentage": 0.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Payments Technology",
+        "mention_count": 4,
+        "share_percentage": 0.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Spring Boot",
+        "mention_count": 4,
+        "share_percentage": 0.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Analytics",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "CI/CD",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Cloud Technologies",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Cybersecurity",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "database architecture",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Digital Products",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Enterprise Applications",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Financing Solutions",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Health Data Analytics",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Node.js",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Open Source Frameworks",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Platform Engineering",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Project Management",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "REST API",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Products",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Systems Engineering",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "advanced analytics",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Agent Platform",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AI security",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AI visibility",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "algorithms",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "API",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Architecture",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "backend",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Backend Services",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Building Management Systems",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Business Process Consulting",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "circuit simulation",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Cloud Development",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "cloud services",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "consolidated security",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Conversational Interfaces",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "core infrastructure",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "cross domain solutions",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "data engineering",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Data Management",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Data Modeling",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Data Solutions",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "dbt",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Design",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "DevSecOps",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Ecommerce Platforms",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "ETL",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Financial Technology",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Frontend Development",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "full stack",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "GCP",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "governance",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "HR systems",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "HTML",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Infrastructure",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "iOS",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Master Systems Integration",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "MongoDB",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Networking",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Object Oriented Coding",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Object Oriented Design",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "OpenSearch",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Perl",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Problem Definition",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Product Management",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Robotics",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "SAP",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Scalability",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Scalable Architecture",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "SDET",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "SDKs",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "search and analytics",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Service-Oriented Architecture",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Site Reliability Engineering",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Development Lifecycle",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Spectre FX",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Technical Program Management",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Technology Solutions",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Terraform",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "TRUST Network",
+        "mention_count": 2,
+        "share_percentage": 0.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": ".NET Core",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "3D Modeling",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "A.I.-powered robotic technology",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Actimize ActOne",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Adversarial Analysis",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Agentic Code",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Agentic Platform",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AI Architecture",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AI coding agents",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AI infrastructure",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AI platform",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AI-assisted Development Tools",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AI-powered products",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AIOps",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Analog Semiconductors",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Analog Technology",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Anti-Money Laundering",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Apache Spark",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Appian",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Application Development",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "ASP.NET Core",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Attack Signal Intelligence",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Automotive",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Azure",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Bank Secrecy Act",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "battery systems",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "BIM",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Build Automation",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "cash",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "CI",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Claude",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Cloud Infrastructure",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Cloud Platforms",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Cloud-based",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "cloud-native products",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "CNC",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Code Verification",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "CodeSecure",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Coding",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Commerce",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Compliance",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Computational Geometry",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "control problems",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Data Analytics",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Data Delivery",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "data lakes",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Data Plane",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Data Plane Platforms",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "data platform",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Data Visualization",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "datastores",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Debugging",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Deep Learning",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Deployment Automation",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Design Automation",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Desktop Engineering",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Developer Tooling",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "device analytics",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "DevOps",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Digital Banking",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Digital Solutions",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Digital Technology",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Discovery Platform",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Distributed Batteries",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Distributed Services",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Distributed State Tools",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Distributed Technologies",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "distributed-systems",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "embedded system development",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Embedded Systems",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "End to End Testing",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Energy Systems",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Engineering",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Engineering Practices",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "enterprise infrastructure",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Enterprise Products",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Enterprise Services",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Extreme Programming",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Fault-Tolerant Systems",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "fintech",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "firmware",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "firmware development",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "fraud detection",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Fraud Software",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "front-end",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Front-End Development",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Full Stack Software Engineering",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Full-Stack",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Full-Stack Development",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Functional Coding",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Gaming",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Global Collaboration",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Global Payment Network",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Government Cloud",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "GPU",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "GPU Performance Profiling",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Graphics Processing",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "GraphQL",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Hardware Products",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Hardware Systems Engineering",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Hardware Verification",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "health data intelligence",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "healthcare",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Healthcare Technology",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Heavy Machinery Automation",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "High Performance Computing",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "high-throughput data processing",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "High-Throughput Workloads",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "highly available services",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "HP Fortify",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "human-centered design",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "IBM Appscan",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "IBM Cognos",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "IC design",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Information Technology Architecture",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Infrastructure Automation",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Infrastructure Orchestration",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Integration Testing",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "intelligent software",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Inventory Management",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "IriusRisk",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Large Language Models",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "LINDDUN",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "location services",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Logical Models",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Machine Monitoring",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Manufacturing",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Microsoft Power Platform",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "MITRE D3FEND",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Mobile Devices",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "mobile SDKs",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "NoSQL",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Object-Oriented Design",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "OpenStack",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Optimization",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Oracle",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Oracle Cloud Infrastructure",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "PASTA",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Payment Technology",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "payroll",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "payroll calculation",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "PDK Extraction",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Performance Analysis",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Physical Architectures",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Platform Capabilities",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "platform infrastructure",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "platform modernization",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Platform Services",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "PostgreSQL",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Power Apps",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Power BI",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Pre-silicon Testing",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Process Design",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "product development",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Product Engineering",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "property intelligence",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "QA",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Quality Management",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "R&D",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "real estate insights",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "real-time embedded software",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Relational Databases",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Release Automation",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Research Experience",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Resiliency Mechanisms",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "RTOS",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Ruby",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Ruby on Rails",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Rust",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Sales Cloud",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "SDLC",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Secure Solutions",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Security",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Security Architecture",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Semiconductors",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Serverless",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Service Cloud",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Architecture",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Development Life Cycle",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Engineering Management",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software R&D",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Solutions",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Systems",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Testing",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Tools",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "SonarQube",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Spring Batch",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "SQL Server",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "stablecoin",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "STRIDE",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "System Architecture",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "System Design",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "System Software Engineering",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Systems Integration",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Systems Monitoring",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "T-SQL",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Technical Analysis",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Technical Architecture",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "telemetry",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Test & Measurement",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Test and Measurement",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Test Coding",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Test Development",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Test Engineering",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "threat detection",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Threat Modeler",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Threat Modeling",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Trading Optimization",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Unit Testing",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "User Experience",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Virtual Networking",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "VPN",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "VR",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "warehouse automation",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Wealth Management",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Windows Desktop Applications",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Wireless Networking",
+        "mention_count": 1,
+        "share_percentage": 0.2,
+        "category": "technical",
+        "denominator": 501
+      }
+    ],
+    "soft_skills": [
+      {
+        "skill": "Collaboration",
+        "mention_count": 25,
+        "share_percentage": 5.0,
+        "category": "soft",
+        "denominator": 501
+      },
+      {
+        "skill": "Problem Solving",
+        "mention_count": 21,
+        "share_percentage": 4.2,
+        "category": "soft",
+        "denominator": 501
+      },
+      {
+        "skill": "Communication",
+        "mention_count": 14,
+        "share_percentage": 2.8,
+        "category": "soft",
+        "denominator": 501
+      },
+      {
+        "skill": "Leadership",
+        "mention_count": 7,
+        "share_percentage": 1.4,
+        "category": "soft",
+        "denominator": 501
+      },
+      {
+        "skill": "Agile / Scrum",
+        "mention_count": 5,
+        "share_percentage": 1.0,
+        "category": "soft",
+        "denominator": 501
+      },
+      {
+        "skill": "Mentoring",
+        "mention_count": 3,
+        "share_percentage": 0.6,
+        "category": "soft",
+        "denominator": 501
+      }
+    ],
+    "top_skills": [
+      {
+        "skill": "Java",
+        "mention_count": 39,
+        "share_percentage": 7.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Artificial Intelligence",
+        "mention_count": 35,
+        "share_percentage": 7.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Collaboration",
+        "mention_count": 25,
+        "share_percentage": 5.0,
+        "category": "soft",
+        "denominator": 501
+      },
+      {
+        "skill": "C++",
+        "mention_count": 22,
+        "share_percentage": 4.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Problem Solving",
+        "mention_count": 21,
+        "share_percentage": 4.2,
+        "category": "soft",
+        "denominator": 501
+      },
+      {
+        "skill": "Python",
+        "mention_count": 18,
+        "share_percentage": 3.6,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Software Development",
+        "mention_count": 17,
+        "share_percentage": 3.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Full-Stack Engineering",
+        "mention_count": 15,
+        "share_percentage": 3.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Linux",
+        "mention_count": 15,
+        "share_percentage": 3.0,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Communication",
+        "mention_count": 14,
+        "share_percentage": 2.8,
+        "category": "soft",
+        "denominator": 501
+      },
+      {
+        "skill": "LLM / GenAI",
+        "mention_count": 14,
+        "share_percentage": 2.8,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "AWS",
+        "mention_count": 12,
+        "share_percentage": 2.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Machine Learning",
+        "mention_count": 12,
+        "share_percentage": 2.4,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Cloud Computing",
+        "mention_count": 11,
+        "share_percentage": 2.2,
+        "category": "technical",
+        "denominator": 501
+      },
+      {
+        "skill": "Salesforce",
+        "mention_count": 11,
+        "share_percentage": 2.2,
+        "category": "technical",
+        "denominator": 501
+      }
+    ],
+    "analyzed_postings": 501,
+    "postings_with_descriptions": 501,
+    "excluded_count": 0,
+    "extraction_method": "llm_batched",
+    "synonym_merges": {
+      "OCI": "Oracle Cloud Infrastructure",
+      "BMS": "Building Management Systems",
+      "Rails": "Ruby on Rails",
+      "ML": "Machine Learning",
+      "AI": "Artificial Intelligence",
+      "K8s": "Kubernetes",
+      "AWS": "AWS",
+      "C Sharp": "C#",
+      "Net": ".NET",
+      "Postgres": "PostgreSQL",
+      "PowerBI": "Power BI",
+      "JS": "JavaScript",
+      "MS Excel": "Excel",
+      "SpringBoot": "Spring Boot",
+      "Springbatch": "Spring Batch",
+      "Node": "Node.js"
+    },
+    "methodology_note": "Skills extracted via parallel batched LLM analysis across 501 relevant postings (501 with descriptions), normalized for spelling variants and counted at most once per posting; mentions do not imply mandatory requirements."
+  },
+  "top_employers": [
+    {
+      "employer_name": "Oracle",
+      "open_roles": 65,
+      "share_percentage": 13.0
+    },
+    {
+      "employer_name": "Charles Schwab",
+      "open_roles": 26,
+      "share_percentage": 5.2
+    },
+    {
+      "employer_name": "Amazon",
+      "open_roles": 23,
+      "share_percentage": 4.6
+    },
+    {
+      "employer_name": "Visa",
+      "open_roles": 14,
+      "share_percentage": 2.8
+    },
+    {
+      "employer_name": "Elastic",
+      "open_roles": 13,
+      "share_percentage": 2.6
+    },
+    {
+      "employer_name": "Deloitte",
+      "open_roles": 11,
+      "share_percentage": 2.2
+    },
+    {
+      "employer_name": "Oracle Corporation",
+      "open_roles": 11,
+      "share_percentage": 2.2
+    },
+    {
+      "employer_name": "Coinbase",
+      "open_roles": 10,
+      "share_percentage": 2.0
+    },
+    {
+      "employer_name": "Emerson",
+      "open_roles": 9,
+      "share_percentage": 1.8
+    },
+    {
+      "employer_name": "IBM",
+      "open_roles": 8,
+      "share_percentage": 1.6
+    }
+  ],
+  "employer_demand": {
+    "unique_employers": 213,
+    "postings_with_employer": 501,
+    "excluded_missing_employer": 0,
+    "total_unique_postings": 501,
+    "top_employers": [
+      {
+        "employer_name": "Oracle",
+        "open_roles": 65,
+        "share_percentage": 13.0
+      },
+      {
+        "employer_name": "Charles Schwab",
+        "open_roles": 26,
+        "share_percentage": 5.2
+      },
+      {
+        "employer_name": "Amazon",
+        "open_roles": 23,
+        "share_percentage": 4.6
+      },
+      {
+        "employer_name": "Visa",
+        "open_roles": 14,
+        "share_percentage": 2.8
+      },
+      {
+        "employer_name": "Elastic",
+        "open_roles": 13,
+        "share_percentage": 2.6
+      },
+      {
+        "employer_name": "Deloitte",
+        "open_roles": 11,
+        "share_percentage": 2.2
+      },
+      {
+        "employer_name": "Oracle Corporation",
+        "open_roles": 11,
+        "share_percentage": 2.2
+      },
+      {
+        "employer_name": "Coinbase",
+        "open_roles": 10,
+        "share_percentage": 2.0
+      },
+      {
+        "employer_name": "Emerson",
+        "open_roles": 9,
+        "share_percentage": 1.8
+      },
+      {
+        "employer_name": "IBM",
+        "open_roles": 8,
+        "share_percentage": 1.6
+      }
+    ],
+    "methodology_note": "Reflects employer posting activity across 501 unique retrieved postings (501 with named employers; 0 excluded due to missing employer names), not the entire labor market."
+  },
+  "hiring_demand": {
+    "unique_retrieved_postings": 501,
+    "reported_total_available": 1040,
+    "partial_results": false,
+    "recency": {
+      "postings_with_dates": 501,
+      "posted_last_7_days": 198,
+      "posted_last_14_days": 313,
+      "posted_last_30_days": 492,
+      "median_posting_age_days": 8.8,
+      "newest_posting_date": "2026-12-13T05:27:38Z",
+      "oldest_posting_date": "2026-11-13T03:24:09Z",
+      "recency_summary": "313 of 501 dated postings (62.5%) were posted in the last 14 days (198 in last 7 days, 492 in last 30 days); median posting age is 8.8 days."
+    },
+    "by_employer": [
+      {
+        "label": "Oracle",
+        "count": 65,
+        "share_percentage": 13.0
+      },
+      {
+        "label": "Charles Schwab",
+        "count": 26,
+        "share_percentage": 5.2
+      },
+      {
+        "label": "Amazon",
+        "count": 23,
+        "share_percentage": 4.6
+      },
+      {
+        "label": "Visa",
+        "count": 14,
+        "share_percentage": 2.8
+      },
+      {
+        "label": "Elastic",
+        "count": 13,
+        "share_percentage": 2.6
+      },
+      {
+        "label": "Deloitte",
+        "count": 11,
+        "share_percentage": 2.2
+      },
+      {
+        "label": "Oracle Corporation",
+        "count": 11,
+        "share_percentage": 2.2
+      },
+      {
+        "label": "Coinbase",
+        "count": 10,
+        "share_percentage": 2.0
+      },
+      {
+        "label": "Emerson",
+        "count": 9,
+        "share_percentage": 1.8
+      },
+      {
+        "label": "IBM",
+        "count": 8,
+        "share_percentage": 1.6
+      }
+    ],
+    "by_employment_type": [
+      {
+        "label": "Full Time",
+        "count": 196,
+        "share_percentage": 39.1
+      },
+      {
+        "label": "Contract",
+        "count": 45,
+        "share_percentage": 9.0
+      },
+      {
+        "label": "Permanent",
+        "count": 20,
+        "share_percentage": 4.0
+      },
+      {
+        "label": "Part Time",
+        "count": 1,
+        "share_percentage": 0.2
+      }
+    ],
+    "by_category": [
+      {
+        "label": "IT Jobs",
+        "count": 443,
+        "share_percentage": 88.4
+      },
+      {
+        "label": "Engineering Jobs",
+        "count": 51,
+        "share_percentage": 10.2
+      },
+      {
+        "label": "Graduate Jobs",
+        "count": 2,
+        "share_percentage": 0.4
+      },
+      {
+        "label": "Part time Jobs",
+        "count": 2,
+        "share_percentage": 0.4
+      },
+      {
+        "label": "Sales Jobs",
+        "count": 2,
+        "share_percentage": 0.4
+      },
+      {
+        "label": "Healthcare & Nursing Jobs",
+        "count": 1,
+        "share_percentage": 0.2
+      }
+    ],
+    "by_location": [
+      {
+        "label": "Austin, Travis County",
+        "count": 208,
+        "share_percentage": 41.5
+      },
+      {
+        "label": "Tarrytown, Travis County",
+        "count": 162,
+        "share_percentage": 32.3
+      },
+      {
+        "label": "Bee Cave, Travis County",
+        "count": 103,
+        "share_percentage": 20.6
+      },
+      {
+        "label": "Dessau, Travis County",
+        "count": 10,
+        "share_percentage": 2.0
+      },
+      {
+        "label": "Travis Heights, Travis County",
+        "count": 8,
+        "share_percentage": 1.6
+      },
+      {
+        "label": "Balcones, Travis County",
+        "count": 7,
+        "share_percentage": 1.4
+      },
+      {
+        "label": "Sprinkle, Travis County",
+        "count": 2,
+        "share_percentage": 0.4
+      },
+      {
+        "label": "Sunset Valley, Travis County",
+        "count": 1,
+        "share_percentage": 0.2
+      }
+    ],
+    "by_experience_level": [
+      {
+        "label": "Senior",
+        "count": 163,
+        "share_percentage": 32.5
+      },
+      {
+        "label": "Staff / Principal",
+        "count": 71,
+        "share_percentage": 14.2
+      },
+      {
+        "label": "Lead",
+        "count": 22,
+        "share_percentage": 4.4
+      },
+      {
+        "label": "Intern",
+        "count": 12,
+        "share_percentage": 2.4
+      },
+      {
+        "label": "Junior",
+        "count": 9,
+        "share_percentage": 1.8
+      },
+      {
+        "label": "Mid-level",
+        "count": 7,
+        "share_percentage": 1.4
+      }
+    ],
+    "demand_outlook": "Snapshot captures 501 unique postings out of 1040 reported by the provider across 213 named employers. Single-snapshot counts reflect current listings only and do not measure market growth or decline."
+  }
+}

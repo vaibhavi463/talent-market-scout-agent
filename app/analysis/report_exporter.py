@@ -1,4 +1,4 @@
-"""JSON and Markdown exporters for validated TalentMarketReport objects."""
+"""JSON and Markdown exporters for validated TalentMarketReport briefs."""
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,12 +24,14 @@ def _format_salary_cohort_line(cohort: SalaryStatistics) -> str:
     if cohort.status != "available" or cohort.min_salary is None:
         return (
             f"| {curr} | {period} | {pred} | {cohort.sample_size} | "
-            "Unavailable | Unavailable | Unavailable | Unavailable |"
+            "Unavailable | Unavailable | Unavailable | Unavailable | Unavailable | Unavailable |"
         )
+    p25 = f"{cohort.p25_salary:,.0f}" if cohort.p25_salary is not None else "N/A"
+    p75 = f"{cohort.p75_salary:,.0f}" if cohort.p75_salary is not None else "N/A"
     return (
         f"| {curr} | {period} | {pred} | {cohort.sample_size} | "
-        f"{cohort.min_salary:,.2f} | {cohort.max_salary:,.2f} | "
-        f"{cohort.median_salary:,.2f} | {cohort.mean_salary:,.2f} |"
+        f"{cohort.min_salary:,.0f} | {p25} | {cohort.median_salary:,.0f} | "
+        f"{p75} | {cohort.mean_salary:,.0f} | {cohort.max_salary:,.0f} |"
     )
 
 
@@ -51,23 +53,24 @@ def _format_breakdown_section(title: str, items: list[BreakdownCount], total: in
 
 
 def export_report_markdown(report: TalentMarketReport) -> str:
-    """Render a structured, human-readable Markdown report without fabricated metrics."""
+    """Render a client-ready Markdown brief containing all five assessment sections."""
     role_title = report.role or "Unspecified Role"
     loc_title = report.location or "Unspecified Location"
     dq = report.data_quality
 
     lines: list[str] = [
-        f"# Talent Market Intelligence Report: {role_title} ({loc_title})",
+        f"# Talent Market Brief: {role_title} ({loc_title})",
         "",
     ]
     if "demo_fixture" in report.provider.lower():
         lines.extend(
             [
-                "> **Notice:** This report was generated from offline demo fixture data "
+                "> **Notice:** This brief was generated from offline demo fixture data "
                 "and does not represent live Adzuna or Gemini API results.",
                 "",
             ]
         )
+
     lines.extend(
         [
             f"- **Generated At:** {report.report_generated_at or 'N/A'}",
@@ -75,6 +78,8 @@ def export_report_markdown(report: TalentMarketReport) -> str:
             f"- **Unique Postings Analyzed:** {report.job_count}",
         ]
     )
+    if report.outlook is not None:
+        lines.append(f"- **Hiring Outlook:** **{report.outlook.rating}** — {report.outlook.reason}")
     if dq.partial_results:
         lines.append("- **Retrieval Status:** Partial results (pagination interrupted)")
     lines.append("")
@@ -82,55 +87,59 @@ def export_report_markdown(report: TalentMarketReport) -> str:
     # 1. Executive Summary
     lines.extend(["## 1. Executive Summary", "", report.market_summary, ""])
 
-    # 2. Search Scope and Methodology
-    lines.extend(
-        [
-            "## 2. Search Scope and Methodology",
-            "",
-            f"- **Role:** {role_title}",
-            f"- **Location:** {loc_title}",
-            f"- **Search Parameters:** `{report.search_parameters}`",
-            f"- **Retrieval Metadata:** `{report.retrieval_metadata}`",
-            "",
-        ]
-    )
+    # 2. Hiring Outlook & Recommendations
+    lines.extend(["## 2. Hiring Outlook & Recommendations", ""])
+    if report.outlook is not None:
+        lines.append(f"**Hiring Outlook:** `{report.outlook.rating}` — {report.outlook.reason}")
+    else:
+        lines.append(f"**Hiring Outlook:** {report.hiring_outlook}")
+    lines.append("")
 
-    # 3. Dataset Coverage and Quality
-    lines.extend(
-        [
-            "## 3. Dataset Coverage and Quality",
-            "",
-            "| Metric | Count |",
-            "| :--- | ---: |",
-            f"| Total Retrieved Postings | {dq.total_retrieved_postings} |",
-            f"| Unique Deduplicated Postings | {dq.unique_postings} |",
-            f"| Postings with Salary Data | {dq.postings_with_salary} |",
-            f"| Postings with Descriptions | {dq.postings_with_descriptions} |",
-            f"| Postings with Named Employers | {dq.postings_with_employer} |",
-            f"| Excluded from Salary Analysis | {dq.salary_excluded_count} |",
-            f"| Excluded from Skills Analysis | {dq.skills_excluded_count} |",
-            f"| Excluded from Employer Rankings | {dq.employer_excluded_count} |",
-            "",
-        ]
-    )
+    if report.recommendations is not None:
+        rec = report.recommendations
+        top_skills_txt = ", ".join(rec.top_skills_to_lead_with) if rec.top_skills_to_lead_with else "N/A"
+        lines.extend(
+            [
+                f"- **Suggested Job Title:** {rec.suggested_job_title}",
+                f"- **Recommended Salary Band:** {rec.salary_band}",
+                f"- **Top Skills to Lead JD With:** {top_skills_txt}",
+                f"- **Rationale:** {rec.rationale}",
+                "",
+            ]
+        )
 
-    # 4. Salary Analysis
+    # 3. Evidence-Backed Insights (Confidence Tags + Posting Counts)
+    lines.extend(["## 3. Market Insights (Confidence-Tagged)", ""])
+    if report.market_insights:
+        for item in report.market_insights:
+            evidence = "; ".join(item.supporting_evidence) if item.supporting_evidence else "N/A"
+            lines.append(
+                f"- **[{item.confidence} Confidence | n={item.posting_count}] {item.title}** "
+                f"({item.source}): {item.insight} _(Evidence: {evidence}; {item.confidence_reason})_"
+            )
+    else:
+        lines.append("_No insights available._")
+    lines.append("")
+
+    # 4. Salary Analysis (Median, Middle 50%, Pay Disclosure %)
+    sa = report.salary_analysis
     lines.extend(
         [
             "## 4. Salary Analysis",
             "",
-            report.salary_analysis.summary_note,
+            f"- **Pay Disclosure Rate:** {sa.pay_disclosure_rate_pct:.1f}% ({sa.postings_with_salary} of {sa.total_postings} postings)",
+            f"- **Summary:** {sa.summary_note}",
             "",
         ]
     )
-    if report.salary_analysis.cohorts:
+    if sa.cohorts:
         lines.extend(
             [
-                "| Currency | Period | Prediction | Sample Size | Min | Max | Median | Mean |",
-                "| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: |",
+                "| Currency | Period | Prediction | n | Min | P25 (Middle 50% Low) | Median | P75 (Middle 50% High) | Mean | Max |",
+                "| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
             ]
         )
-        for cohort in report.salary_analysis.cohorts:
+        for cohort in sa.cohorts:
             lines.append(_format_salary_cohort_line(cohort))
         lines.append("")
     else:
@@ -142,7 +151,7 @@ def export_report_markdown(report: TalentMarketReport) -> str:
     if sd.top_skills:
         lines.extend(
             [
-                f"_Sample denominator: {sd.analyzed_postings} postings_",
+                f"_Sample denominator: {sd.analyzed_postings} postings | Method: {sd.extraction_method}_",
                 "",
                 "| Skill | Category | Mentions | Share (%) |",
                 "| :--- | :--- | ---: | ---: |",
@@ -174,9 +183,19 @@ def export_report_markdown(report: TalentMarketReport) -> str:
     else:
         lines.extend(["_No named employers available in retrieved postings._", ""])
 
-    # 7. Hiring Demand Indicators
+    # 7. Hiring Demand & Posting Recency
     hd = report.hiring_demand
-    lines.extend(["## 7. Hiring Demand Indicators", "", hd.demand_outlook, ""])
+    rec = hd.recency
+    lines.extend(
+        [
+            "## 7. Hiring Demand Indicators & Recency",
+            "",
+            hd.demand_outlook,
+            "",
+            f"- **Posting Recency:** {rec.recency_summary}",
+            "",
+        ]
+    )
     lines.extend(
         _format_breakdown_section("By Employment Type", hd.by_employment_type, hd.unique_retrieved_postings)
     )
@@ -188,19 +207,57 @@ def export_report_markdown(report: TalentMarketReport) -> str:
         )
     )
 
-    # 8. Market Insights
-    lines.extend(["## 8. Market Insights", ""])
-    if report.market_insights:
-        for item in report.market_insights:
-            evidence = "; ".join(item.supporting_evidence) if item.supporting_evidence else "N/A"
-            lines.append(f"- **{item.title}** ({item.source}): {item.insight} _(Evidence: {evidence})_")
-    else:
-        lines.append("_No insights available._")
+    # 8. Dataset Coverage & Quality
+    lines.extend(
+        [
+            "## 8. Dataset Coverage and Quality",
+            "",
+            "| Metric | Count |",
+            "| :--- | ---: |",
+            f"| Total Retrieved Postings | {dq.total_retrieved_postings} |",
+            f"| Unique Deduplicated Postings | {dq.unique_postings} |",
+            f"| Postings with Salary Data | {dq.postings_with_salary} |",
+            f"| Postings with Descriptions | {dq.postings_with_descriptions} |",
+            f"| Postings with Named Employers | {dq.postings_with_employer} |",
+            f"| Excluded from Salary Analysis | {dq.salary_excluded_count} |",
+            f"| Excluded from Skills Analysis | {dq.skills_excluded_count} |",
+            f"| Excluded from Employer Rankings | {dq.employer_excluded_count} |",
+            "",
+        ]
+    )
+
+    # 9. Run Notes, Q&A & Limitations
+    rn = report.run_notes
+    lines.extend(
+        [
+            "## 9. Run Notes & Limitations",
+            "",
+            f"- **Postings Fetched / Deduplicated / Analyzed:** {rn.postings_fetched} / {rn.postings_deduplicated} / {rn.postings_analyzed}",
+            f"- **Tool Calls / Search Retries / Batches Processed:** {rn.tool_calls_count} / {rn.search_retries} / {rn.batches_processed}",
+        ]
+    )
+    if rn.recalled_preferences:
+        lines.append(f"- **Recalled User Preferences (LangGraph Store):** `{rn.recalled_preferences}`")
+    if rn.broadening_applied:
+        lines.append("- **Search Broadening Applied:**")
+        for b in rn.broadening_applied:
+            lines.append(f"  - {b}")
+    if rn.questions_and_answers:
+        lines.append("- **Clarification Q&A:**")
+        for qa in rn.questions_and_answers:
+            q_txt = " | ".join(qa.questions)
+            lines.append(f"  - Attempt {qa.attempt}: Q: {q_txt} -> A: {qa.answer}")
+    if rn.assumptions:
+        lines.append("- **Methodology Assumptions:**")
+        for a in rn.assumptions:
+            lines.append(f"  - {a}")
+    lines.append("- **Confidence Thresholds:**")
+    for level, desc in rn.confidence_thresholds.items():
+        lines.append(f"  - **{level}:** {desc}")
     lines.append("")
 
-    # 9. Limitations
-    lines.extend(["## 9. Limitations", ""])
     lim_items = report.limitations or report.data_limitations
+    lines.extend(["### Limitations", ""])
     if lim_items:
         for lim in lim_items:
             lines.append(f"- {lim}")

@@ -2,22 +2,35 @@
 
 An AI-powered talent market intelligence agent built with **Python**, **LangGraph**, **LangChain**, **Google Gemini**, **HTTPX**, **Adzuna Jobs API**, **Pydantic**, and **Streamlit**.
 
+For a concise 1-page architectural overview, HITL design, honest failure modes, and production roadmap, see [WRITEUP.md](WRITEUP.md).
+
 ---
 
 ## 1. Project Overview
 
-The **Talent Market Scout Agent** helps recruiters and hiring managers understand the external job market for a target role and location. Given a natural-language request, the agent extracts structured criteria using **Gemini 2.5 Flash**, pauses for **Human-in-the-Loop (HITL)** clarification via LangGraph `interrupt()` / `Command(resume=...)` whenever essential details are missing or ambiguous, retrieves real job postings from the **Adzuna Jobs API**, normalizes and deduplicates them, computes strictly separated salary/skills/employer/demand analytics, and delivers an interactive **Streamlit** dashboard with downloadable **JSON** and **Markdown** reports.
+The **Talent Market Scout Agent** helps recruiters and hiring managers understand the live hiring market for any target role and location. Given a natural-language hiring request (for example, `"Data Analyst, Bangalore"` or `"Engineer, Texas"`), the agent:
+
+1. Parses the request with **Google Gemini** (`gemini-3.5-flash-lite`, automatic fallback to `gemini-3.5-flash`) to extract `role`, `location`, `experience_level`, `employment_type`, `work_mode`, and `currency`.
+2. Pauses for **Human-in-the-Loop (HITL)** clarification via LangGraph `interrupt()` / `Command(resume=...)` with 1–3 concise questions whenever essential details are missing or overly broad (e.g., `"Engineer, Texas"`).
+3. Drafts a structured Pydantic **`SearchPlan`** (title variants, dynamically resolved 2-letter Adzuna `country_code` across 20 markets, lookback window `max_days_old`, target volume, and target currency).
+4. Invokes the **`search_adzuna_jobs` LangChain `@tool`** via real LLM tool calling (`llm.bind_tools([search_adzuna_jobs])`) with bounded HTTPX pagination and exponential backoff on HTTP 429/5xx.
+5. Evaluates posting volume on a **second conditional edge** (*"Enough postings?"*) and automatically broadens the search up to 2 retries when postings fall below `MIN_POSTINGS_THRESHOLD`.
+6. Fans out retrieved postings (including >200-posting datasets) across parallel **`Send("analyze_batch", ...)`** chunks (40 postings per batch) for domain-agnostic skill & relevance extraction with cross-batch synonym merging.
+7. Computes deterministic salary statistics (**median, P25–P75 middle 50%, pay disclosure rate %, hourly/monthly annualization, optional FX conversion**), posting recency (`7d`/`14d`/`30d`, median age), employer activity, **confidence tags (`High`/`Medium`/`Low`)**, **Hiring Outlook** (`Favourable` / `Competitive` / `Hard to fill`), actionable **Recommendations**, and full **Run Notes**.
+8. Delivers an interactive **Streamlit** dashboard and CLI runner with validated **JSON** and **Markdown** brief exports.
 
 ---
 
 ## 2. Key Features
 
-- **Structured Request Parsing:** Extracts `role`, `location`, `experience_level`, and `employment_type` without guessing or fabricating missing fields.
-- **Multi-Round HITL Clarification:** Pauses execution with `interrupt()`, preserves state in `MemorySaver` checkpoints keyed by `thread_id`, and resumes the same thread via `Command(resume=...)` up to a configurable attempt cap (`MAX_CLARIFICATION_ATTEMPTS`).
-- **Real Job Retrieval & Deduplication:** Queries Adzuna via HTTPX with bounded pagination, HTML stripping, UTC date normalization, and primary/fallback deduplication.
-- **Rigorous Market Analytics:** Separates salary cohorts by currency, pay period, and prediction status; extracts technical vs. soft skills with synonym normalization; tracks employer activity; and computes data-quality coverage metrics.
-- **Evidence-Grounded Insights:** Uses deterministic analytics as the source of truth, with optional Gemini synthesis guarded against ungrounded numbers or unsupported labor-market claims.
-- **Interactive Streamlit UI & CLI Runner:** Explore results visually, preview clearly labelled offline demo fixtures, and download validated JSON and Markdown reports.
+- **Structured Intake & Multi-Question HITL:** Extracts role, location, experience level, employment type, work mode (`remote`/`hybrid`/`on-site`), and currency (ISO-4217). Routes resumed free-form answers back through Gemini Q&A merge while preserving confirmed fields.
+- **Dynamic 20-Country Adzuna Routing:** Automatically resolves cities, states, and countries across all 20 Adzuna markets (`Bangalore` → `in`, `Austin, Texas` → `us`, `London` → `gb`, `Berlin` → `de`, etc.) without relying on a single hardcoded country.
+- **Real LLM Tool Calling + Broadening Loop:** `fetch_agent` binds `search_adzuna_jobs` via `llm.bind_tools(...)`; sparse results (`< MIN_POSTINGS_THRESHOLD`) trigger up to 2 broadening retries (relaxing optional filters, widening `max_days_old` 30→60→90 days, expanding title variants/location) and document any shortfall in `RunNotes`.
+- **Parallel Batched Analysis (`Send` API):** Handles 200+ postings smoothly via parallel 40-posting chunks, cross-batch synonym merging (`Postgres` → `PostgreSQL`), and per-batch fallback to an expanded domain-agnostic taxonomy if a chunk times out.
+- **Rigorous Compensation & Recency Analytics:** Reports pay disclosure %, median, P25–P75 middle 50%, annualized hourly/daily/weekly/monthly pay, optional FX conversion with logged assumptions, and 7d/14d/30d posting recency.
+- **Confidence-Tagged Briefs & Run Notes:** Every insight carries an explicit `High`/`Medium`/`Low` confidence tag and backing posting count (`n`), paired with structured `HiringOutlook`, `BriefRecommendations`, and full Q&A/telemetry `RunNotes`.
+- **Cross-Session Preference Memory (Bonus):** Uses LangGraph `InMemoryStore` keyed by `user_id` to remember preferred `currency` and `work_mode` across separate sessions/threads.
+- **Optional Plan-Approval Pause (Bonus):** Set `ENABLE_PLAN_APPROVAL_PAUSE=true` to enable a second HITL pause to review or edit the drafted `SearchPlan` before executing live API searches.
 
 ---
 
@@ -27,90 +40,130 @@ The **Talent Market Scout Agent** helps recruiters and hiring managers understan
 START
   │
   ▼
-initialize ──▶ analyze_request (Gemini) ──▶ validate_request ◀────────────┐
-                                                  │                       │
-                                      [route_after_validation]            │
-                                        ├── clarification_node (interrupt)┘
-                                        ├── __end__ (failed / max attempts)
-                                        └── prepare_search
-                                              └── fetch_jobs (@tool -> AdzunaClient)
-                                                    └── [route_after_fetch]
-                                                          ├── __end__ (failed)
-                                                          └── normalize
-                                                                └── deduplicate
-                                                                      └── analyze_market
-                                                                            └── build_report ──▶ END
+initialize (Store recall) ──▶ analyze_request (Gemini) ──▶ validate_request ◀──────────┐
+                                                                │                      │
+                                                  [Decision #1: Request clear?]        │
+                                                    ├── No  ──▶ clarification_node ────┘
+                                                    │           (interrupt() / resume)
+                                                    ├── Terminal error ──▶ END
+                                                    └── Yes ──▶ plan_search (SearchPlan)
+                                                                  │
+                                                                  ├── (optional) approve_plan
+                                                                  ▼
+                                                                fetch_agent (llm.bind_tools)
+                                                                  │
+                                                                  ▼
+                                                                execute_tools (@tool Adzuna)
+                                                                  │
+                                                                  ▼
+                                                                deduplicate_and_check
+                                                                  │
+                                                  [Decision #2: Enough postings?]
+                                                    ├── No (retries < 2) ──▶ broaden_search ──▶ fetch_agent
+                                                    ├── Failed ──▶ END
+                                                    └── Yes (or max retries) ──▶ Send("analyze_batch") x N
+                                                                                   │ (40 postings/chunk)
+                                                                                   ▼
+                                                                                 merge_and_analyze
+                                                                                   │
+                                                                                   ▼
+                                                                                 write_brief (Store save) ──▶ END
 ```
 
-- **UI Session Lifecycle ([streamlit_app.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/ui/streamlit_app.py), [ui_service.py](file:///c:/Users/hp/OneDrive/Desktop/assignment/app/ui/ui_service.py)):** Caches the compiled `StateGraph` + `MemorySaver` checkpointer via `@st.cache_resource` across Streamlit reruns while keeping each browser session's `active_thread_id`, `workflow_phase`, and `workflow_result` isolated in `st.session_state`.
+- **UI Session Lifecycle ([app/ui/streamlit_app.py](app/ui/streamlit_app.py), [app/ui/ui_service.py](app/ui/ui_service.py)):** Caches the compiled `StateGraph` + `MemorySaver` + `InMemoryStore` via `@st.cache_resource` across Streamlit reruns while keeping each browser session's `active_thread_id`, `user_id`, `workflow_phase`, and `workflow_result` isolated in `st.session_state`.
 
 ---
 
-## 4. Technology Stack
+## 4. Confidence Tag Thresholds
+
+Every insight in the generated Talent Market Brief is deterministically tagged using explicit, auditable thresholds:
+
+| Confidence | Rule |
+| :--- | :--- |
+| **High** | `>= 20` backing postings, `>= 40%` dataset coverage, complete non-partial retrieval, no broadening required |
+| **Medium** | `5–19` backing postings, **or** `>= 20` postings with `< 40%` coverage, partial retrieval, broadening applied, or provider-predicted salaries |
+| **Low** | `< 5` backing postings or insufficient comparable observations |
+
+---
+
+## 5. Technology Stack
 
 | Layer | Technology |
 | :--- | :--- |
 | Language | Python 3.11+ |
-| Agent Orchestration | LangGraph (`StateGraph`, `interrupt`, `Command`, `MemorySaver`) |
-| LLM Integration | LangChain (`@tool`) + `langchain-google-genai` (`gemini-3.5-flash-lite`) |
-| Jobs API Client | HTTPX + Adzuna Jobs Search API |
+| Agent Orchestration | LangGraph (`StateGraph`, `interrupt`, `Command`, `Send`, `MemorySaver`, `InMemoryStore`) |
+| LLM Integration | LangChain (`@tool`, `bind_tools`, `with_structured_output`) + `langchain-google-genai` (`gemini-3.5-flash-lite` + fallback `gemini-3.5-flash`) |
+| Jobs API Client | HTTPX + Adzuna Jobs Search API (20 countries) |
 | Validation & Config | Pydantic v2 + `pydantic-settings` + `python-dotenv` |
 | Frontend UI | Streamlit + Pandas |
 | Testing | Pytest + Streamlit `AppTest` |
 
 ---
 
-## 5. Project Structure
+## 6. Project Structure
 
 ```text
-talent-market-scout/
+talent-market-scout-agent/
 ├── app/
 │   ├── agent/
-│   │   ├── graph.py           # Compiled StateGraph with MemorySaver checkpointer
-│   │   ├── nodes.py           # All workflow nodes & conditional routers
-│   │   ├── session.py         # Thread ID & HITL start/resume lifecycle helpers
+│   │   ├── graph.py           # Compiled StateGraph (MemorySaver + InMemoryStore + Send)
+│   │   ├── nodes.py           # Workflow nodes, LLM tool calling, broadening, batch fan-out
+│   │   ├── session.py         # Thread ID, user_id & HITL start/resume lifecycle helpers
 │   │   └── state.py           # TypedDict AgentState & create_initial_state()
 │   ├── analysis/
-│   │   ├── demand_analyzer.py
+│   │   ├── demand_analyzer.py # Volume breakdowns + 7d/14d/30d recency & median age
 │   │   ├── employer_analyzer.py
-│   │   ├── insights_generator.py
-│   │   ├── report_builder.py  # Orchestrates analyzers + demo fixture helper
-│   │   ├── report_exporter.py # JSON & Markdown serializers
-│   │   ├── salary_analyzer.py
-│   │   └── skills_analyzer.py
+│   │   ├── insights_generator.py # Confidence tags, HiringOutlook, Recommendations & grounding
+│   │   ├── report_builder.py  # Orchestrates analyzers, RunNotes & demo fixture helper
+│   │   ├── report_exporter.py # Validated JSON & 9-section Markdown serializers
+│   │   ├── salary_analyzer.py # Median, P25–P75, pay disclosure %, annualization & FX
+│   │   └── skills_analyzer.py # Batched LLM merge + expanded fallback taxonomy
 │   ├── core/
-│   │   └── config.py          # pydantic-settings & SecretStr credential safety
+│   │   ├── config.py          # pydantic-settings & SecretStr credential safety
+│   │   ├── geo.py             # 20-country Adzuna resolver, currency map & FX helper
+│   │   └── llm.py             # Centralized Gemini factory & primary->fallback retry
 │   ├── prompts/
+│   │   ├── batch_analysis.py
 │   │   ├── market_insights.py
-│   │   └── request_analysis.py
+│   │   ├── request_analysis.py
+│   │   └── search_planning.py
 │   ├── schemas/
 │   │   ├── job.py             # JobPosting & JobSearchMetadata
-│   │   ├── report.py          # TalentMarketReport & nested analysis schemas
-│   │   └── request.py         # TalentSearchRequest & RequestExtractionResult
+│   │   ├── report.py          # TalentMarketReport, HiringOutlook, BriefRecommendations, RunNotes
+│   │   └── request.py         # TalentSearchRequest, RequestExtractionResult, SearchPlan
 │   ├── tools/
-│   │   ├── adzuna_client.py   # HTTPX client, retries, pagination & redaction
-│   │   ├── job_normalizer.py  # HTML cleanup, normalization & deduplication
-│   │   └── job_search.py      # LangChain @tool wrapper
+│   │   ├── adzuna_client.py   # HTTPX client, max_days_old, backoff retries & redaction
+│   │   ├── job_normalizer.py  # HTML cleanup, normalization & deterministic deduplication
+│   │   └── job_search.py      # LangChain @tool wrapper with dynamic country resolution
 │   └── ui/
-│       ├── streamlit_app.py   # Stage 6 Streamlit application
+│       ├── streamlit_app.py   # Streamlit dashboard UI
 │       └── ui_service.py      # UI controller, state sync & export formatting
+├── samples/
+│   ├── clear_data_analyst_bangalore/
+│   │   ├── brief.json
+│   │   └── brief.md
+│   └── ambiguous_engineer_texas/
+│       ├── brief.json
+│       ├── brief.md
+│       └── clarification_transcript.md
 ├── tests/
 │   ├── test_adzuna.py
 │   ├── test_analysis.py
 │   ├── test_graph.py
 │   └── test_ui.py
-├── outputs/                   # Exported reports (gitignored)
+├── outputs/                   # Local runtime exports (gitignored)
 ├── .env                       # Local API credentials (gitignored)
 ├── .env.example               # Placeholder environment template
 ├── .gitignore
 ├── requirements.txt
 ├── README.md
-└── run.py                     # Interactive CLI runner
+├── WRITEUP.md                 # 1-page technical write-up
+└── run.py                     # Interactive CLI runner (supports --demo-fixture & --save-sample)
 ```
 
 ---
 
-## 6. Installation (Windows PowerShell)
+## 7. Installation (Windows PowerShell)
 
 ```powershell
 python -m venv .venv
@@ -120,13 +173,14 @@ pip install -r requirements.txt
 
 ---
 
-## 7. Environment Configuration & API Credentials
+## 8. Environment Configuration & API Credentials
 
 Copy `.env.example` to `.env` and populate your real credentials (never commit `.env`):
 
 ```env
 GOOGLE_API_KEY=your_google_api_key_here
 GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_FALLBACK_MODEL=gemini-3.5-flash
 GEMINI_TEMPERATURE=0.0
 GEMINI_TIMEOUT_SECONDS=30.0
 GEMINI_MAX_RETRIES=2
@@ -135,20 +189,26 @@ MAX_CLARIFICATION_ATTEMPTS=3
 ADZUNA_APP_ID=your_adzuna_app_id_here
 ADZUNA_APP_KEY=your_adzuna_app_key_here
 ADZUNA_COUNTRY=gb
-ADZUNA_RESULTS_PER_PAGE=20
-ADZUNA_MAX_PAGES=3
+ADZUNA_RESULTS_PER_PAGE=50
+ADZUNA_MAX_PAGES=5
 ADZUNA_TIMEOUT_SECONDS=20.0
+ADZUNA_RETRY_BACKOFF_SECONDS=0.75
 
+MIN_POSTINGS_THRESHOLD=10
+MAX_SEARCH_RETRIES=2
+ANALYSIS_BATCH_SIZE=40
+ENABLE_PLAN_APPROVAL_PAUSE=false
+ENABLE_LLM_BATCH_ANALYSIS=true
 ENABLE_LLM_INSIGHTS=true
 REPORTS_OUTPUT_DIR=outputs
 ```
 
-- **Google Gemini API:** Required for natural-language request extraction and optional insight synthesis.
-- **Adzuna Jobs API:** Register at [https://developer.adzuna.com/](https://developer.adzuna.com/) for an App ID and App Key. `ADZUNA_COUNTRY` must be an explicit 2-letter Adzuna code (default `gb`).
+- **Google Gemini API:** Obtain a key from [Google AI Studio](https://aistudio.google.com/apikey). `gemini-3.5-flash-lite` is the live-verified primary model with `gemini-3.5-flash` configured as an automatic fallback.
+- **Adzuna Jobs API:** Register at [developer.adzuna.com](https://developer.adzuna.com/) for an App ID and App Key. Country routing is resolved automatically from the requested location (`ADZUNA_COUNTRY` is used only as fallback when location is generic such as `"Remote"`).
 
 ---
 
-## 8. Running the Application
+## 9. Running the Application
 
 ### Streamlit Web UI
 
@@ -165,40 +225,36 @@ Or using the project virtual environment directly:
 ### Terminal Runner (CLI)
 
 ```powershell
-.\.venv\Scripts\python.exe run.py
-# Or preview offline demo fixture export:
+.\.venv\Scripts\python.exe run.py "Data Analyst, Bangalore"
+.\.venv\Scripts\python.exe run.py "Engineer, Texas"
+# Save a structured sample bundle under samples/<name>/:
+.\.venv\Scripts\python.exe run.py --save-sample my_sample "Data Analyst, Bangalore"
+# Preview offline demo fixture export without API keys:
 .\.venv\Scripts\python.exe run.py --demo-fixture
 ```
 
 ---
 
-## 9. Using Demo Mode
+## 10. Real Sample Runs
 
-When API keys are not yet configured, you can explore the full dashboard and download pipeline safely:
-- **In Streamlit:** Click **Load Sample Demo Report** in the sidebar. Results are visibly labelled as **Sample Demo Fixture Mode** and never pretend to come from live Gemini or Adzuna calls. Live workflow failures never fall back silently to demo data.
-- **In CLI:** Run `.\.venv\Scripts\python.exe run.py --demo-fixture`.
+Two live end-to-end sample runs generated with real Gemini + Adzuna APIs are committed under [`samples/`](samples/):
 
----
+1. **Clear Request — `"Data Analyst, Bangalore"`:**
+   - [samples/clear_data_analyst_bangalore/brief.md](samples/clear_data_analyst_bangalore/brief.md)
+   - [samples/clear_data_analyst_bangalore/brief.json](samples/clear_data_analyst_bangalore/brief.json)
+   - Auto-resolved `country_code="in"` (Adzuna India), fetched 201 live postings across 5 pages, analyzed across 6 parallel batches, computed INR median + middle 50% (P25–P75) + pay disclosure rate + posting recency.
 
-## 10. Example Request & Sample Report
-
-**Example request:**
-> `"Analyze the market for Python developers in London, UK, including salary ranges, in-demand skills, and top hiring companies."`
-
-A generated report (`TalentMarketReport`) contains:
-1. **Search Overview & Data Quality:** Target role/location, unique posting counts, and per-analyzer coverage/exclusions.
-2. **Salary Analysis:** Comparable cohorts separated by currency, pay period, and `salary_is_predicted`, enforcing `min <= median <= max` and `min <= mean <= max` with sample sizes (`>= 2` required).
-3. **Skills Mentioned:** Technical and soft skill frequencies (`mention_count`, share percentage, denominator) extracted from available titles and descriptions.
-4. **Employer Activity:** Unique employer counts and open-role shares strictly within the retrieved snapshot.
-5. **Hiring Demand Indicators:** Retrieved counts vs. provider-reported totals, employment types, categories, locations, and explicit title seniority.
-6. **Market Insights & Limitations:** Grounded observations with supporting evidence plus dataset caveats.
-7. **Downloads:** Validated `.json` (`application/json`) and 9-section `.md` (`text/markdown`) exports.
+2. **Ambiguous Request with HITL Clarification — `"Engineer, Texas"`:**
+   - [samples/ambiguous_engineer_texas/clarification_transcript.md](samples/ambiguous_engineer_texas/clarification_transcript.md)
+   - [samples/ambiguous_engineer_texas/brief.md](samples/ambiguous_engineer_texas/brief.md)
+   - [samples/ambiguous_engineer_texas/brief.json](samples/ambiguous_engineer_texas/brief.json)
+   - Paused on LangGraph `interrupt()` with 2 targeted questions (engineering discipline + Texas metro vs. statewide), resumed with `"Software Engineer in Austin, Texas, USD"`, auto-resolved `country_code="us"` (Adzuna US), executed 3 LLM tool calls across 12 pages (`580` fetched → `505` unique → `501` relevant analyzed), and fanned out across 13 parallel batches.
 
 ---
 
 ## 11. Running Tests
 
-Run the entire deterministic Pytest suite (mocked Gemini, mocked HTTPX, and Streamlit `AppTest`; zero network calls or live keys required):
+Run the entire deterministic Pytest suite (123 tests covering graph routing, HITL interrupt/resume, Decision #2 broadening, LLM tool calling, 240-posting `Send()` batching, `InMemoryStore` preference recall, Adzuna HTTPX client/backoff, analyzers, and Streamlit `AppTest` — zero live network calls required):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
@@ -208,7 +264,7 @@ Run the entire deterministic Pytest suite (mocked Gemini, mocked HTTPX, and Stre
 
 ## 12. Known Limitations
 
-- **In-memory checkpointing only:** `MemorySaver` persists thread state across Streamlit reruns within a single server process, and does not persist across process restarts.
-- **Snippet-only job descriptions:** Adzuna search responses commonly return description snippets, limiting full-text skill extraction.
-- **Snapshot scope:** Counts reflect retrieved Adzuna listings for the configured `ADZUNA_COUNTRY` rather than the entire labor market or multi-period trends.
-- **Live API validation:** Automated tests mock Gemini and Adzuna; live API execution requires configuring valid credentials in `.env`.
+- **In-memory state persistence:** `MemorySaver` and `InMemoryStore` preserve HITL checkpoints and user preferences within a running server process, and do not persist across process restarts.
+- **Snippet-only job descriptions:** Adzuna search responses return truncated description snippets, which limits recall for skills mentioned only late in a full job description.
+- **Single-snapshot scope:** Posting counts and recency reflect a live API snapshot rather than multi-month historical market trends.
+- **Indicative static FX rates:** When cross-currency conversion is requested, static indicative FX rates are applied and logged explicitly in `RunNotes.assumptions`.

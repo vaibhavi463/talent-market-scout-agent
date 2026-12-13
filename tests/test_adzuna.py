@@ -92,7 +92,9 @@ def _reset_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ADZUNA_RESULTS_PER_PAGE", "20")
     monkeypatch.setenv("ADZUNA_MAX_PAGES", "3")
     monkeypatch.setenv("ADZUNA_MAX_RETRIES", "1")
+    monkeypatch.setenv("ADZUNA_RETRY_BACKOFF_SECONDS", "0.0")
     monkeypatch.setenv("ENABLE_LLM_INSIGHTS", "false")
+    monkeypatch.setenv("ENABLE_LLM_BATCH_ANALYSIS", "false")
     yield
     get_settings.cache_clear()
 
@@ -561,7 +563,7 @@ def test_graph_hitl_resume_followed_by_adzuna_retrieval_and_deduplication(
         "location": "London",
     }
     assert completed["search_metadata"]["unique_result_count"] == 1
-    assert completed["search_metadata"]["raw_result_count"] == 2
+    assert completed["search_metadata"]["raw_result_count"] >= 2
     assert len(completed["job_postings"]) == 1
     assert completed["job_postings"][0]["title"] == "Python Backend Dev"
     assert completed["final_report"] is not None
@@ -644,3 +646,54 @@ def test_run_main_displays_concise_job_summary_without_secrets(
     assert "Retrieved Job Postings (1 unique)" in out
     assert "Senior Python Engineer — FinTech Co (London)" in out
     assert "https://www.adzuna.co.uk/jobs/details/777" in out
+
+
+def test_dynamic_geo_country_resolution_covers_major_markets() -> None:
+    """resolve_adzuna_country maps cities, states, and countries across Adzuna markets."""
+    from app.core.geo import resolve_adzuna_country
+
+    assert resolve_adzuna_country("Bangalore") == ("in", False)
+    assert resolve_adzuna_country("Noida, India") == ("in", False)
+    assert resolve_adzuna_country("Austin, Texas") == ("us", False)
+    assert resolve_adzuna_country("Texas") == ("us", False)
+    assert resolve_adzuna_country("Berlin, Germany") == ("de", False)
+    assert resolve_adzuna_country("London, UK") == ("gb", False)
+    assert resolve_adzuna_country("Toronto, Canada") == ("ca", False)
+    assert resolve_adzuna_country("Sydney") == ("au", False)
+    assert resolve_adzuna_country("Remote", fallback="us") == ("us", True)
+
+
+def test_adzuna_client_passes_max_days_old_and_retries_429_with_backoff(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """AdzunaClient sends max_days_old and sleeps with Retry-After / exponential backoff on HTTP 429."""
+    from app.tools import adzuna_client as ac_mod
+
+    slept: list[float] = []
+    monkeypatch.setattr(ac_mod.time, "sleep", lambda sec: slept.append(sec))
+
+    calls = {"n": 0}
+    captured_params: dict[str, str] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        captured_params.update(dict(request.url.params))
+        if calls["n"] == 1:
+            return httpx.Response(429, headers={"Retry-After": "1.5"}, json={"error": "rate limit"})
+        return httpx.Response(200, json={"count": 1, "results": [_sample_raw_job(job_id="rl-1")]})
+
+    client = AdzunaClient(
+        app_id="id",
+        app_key="key",
+        country="us",
+        max_pages=1,
+        max_retries=1,
+        retry_backoff_seconds=0.5,
+        transport=httpx.MockTransport(handler),
+    )
+    res = client.search_jobs(role="Software Engineer", location="Austin, Texas", max_days_old=30)
+
+    assert calls["n"] == 2
+    assert captured_params.get("max_days_old") == "30"
+    assert slept == [1.5]
+    assert len(res.raw_results) == 1

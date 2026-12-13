@@ -24,9 +24,10 @@ from app.schemas.report import TalentMarketReport
 logger = logging.getLogger(__name__)
 
 EXAMPLE_REQUESTS: tuple[str, ...] = (
+    "Data Analyst, Bangalore",
+    "Engineer, Texas",
     "Analyze the market for Python developers in London, UK, including salary ranges, in-demand skills, and top hiring companies.",
     "Find software jobs in Germany.",
-    "Analyze the hiring market in Germany.",
     "Scout senior data engineers in Manchester, permanent full-time.",
 )
 
@@ -37,6 +38,7 @@ def init_ui_session_state(session_state: MutableMapping[str, Any]) -> None:
     """Initialize required Streamlit session_state keys without overwriting active state."""
     defaults: dict[str, Any] = {
         "active_thread_id": None,
+        "user_id": "default",
         "workflow_result": None,
         "workflow_phase": "idle",
         "is_demo_mode": False,
@@ -108,7 +110,11 @@ def _sync_phase_from_result(
     session_state["workflow_result"] = result
 
     if is_interrupted(result):
-        session_state["workflow_phase"] = "waiting_for_clarification"
+        payload = extract_interrupt_payload(result) or {}
+        if payload.get("interrupt_type") == "plan_approval":
+            session_state["workflow_phase"] = "waiting_for_plan_approval"
+        else:
+            session_state["workflow_phase"] = "waiting_for_clarification"
         session_state["last_error"] = None
         return
 
@@ -139,6 +145,7 @@ def submit_new_request(
     session_state: MutableMapping[str, Any],
     user_query: str,
     *,
+    user_id: Optional[str] = None,
     target_graph: CompiledStateGraph = default_graph,
     settings: Optional[Settings] = None,
 ) -> bool:
@@ -148,16 +155,22 @@ def submit_new_request(
     if len(cleaned) < 3:
         session_state["last_error"] = (
             "Please enter a hiring request of at least 3 characters (for example, "
-            "'Python developers in London')."
+            "'Data Analyst, Bangalore' or 'Python developers in London')."
         )
         return False
 
     session_state["is_demo_mode"] = False
     session_state["last_error"] = None
+    active_user_id = (
+        user_id.strip()
+        if isinstance(user_id, str) and user_id.strip()
+        else str(session_state.get("user_id") or "default").strip() or "default"
+    )
 
     try:
         thread_id, result = start_workflow(
             user_query=cleaned,
+            user_id=active_user_id,
             target_graph=target_graph,
         )
     except SessionError as exc:
@@ -180,31 +193,39 @@ def submit_new_request(
 
 def submit_clarification_answer(
     session_state: MutableMapping[str, Any],
-    answer: str,
+    answer: Any,
     *,
     target_graph: CompiledStateGraph = default_graph,
     settings: Optional[Settings] = None,
 ) -> bool:
-    """Resume the paused LangGraph thread with the user's clarification answer."""
+    """Resume the paused LangGraph thread with the user's clarification or plan-approval answer."""
     init_ui_session_state(session_state)
     thread_id = session_state.get("active_thread_id")
     if not isinstance(thread_id, str) or not thread_id.strip():
         session_state["last_error"] = "No active paused session found. Please start a new request."
         return False
 
-    cleaned_answer = answer.strip() if isinstance(answer, str) else ""
-    if not cleaned_answer:
+    if isinstance(answer, str):
+        cleaned_answer: Any = answer.strip()
+        if not cleaned_answer:
+            session_state["last_error"] = "Please enter a non-empty clarification response."
+            return False
+    elif isinstance(answer, dict) and answer:
+        cleaned_answer = answer
+    else:
         session_state["last_error"] = "Please enter a non-empty clarification response."
         return False
 
     prev_result = session_state.get("workflow_result")
     payload = extract_interrupt_payload(prev_result) if isinstance(prev_result, dict) else None
     expected_question = payload.get("question") if isinstance(payload, dict) else None
+    active_user_id = str(session_state.get("user_id") or "default").strip() or "default"
 
     try:
         result = resume_workflow(
             thread_id=thread_id,
             user_response=cleaned_answer,
+            user_id=active_user_id,
             expected_question=expected_question,
             target_graph=target_graph,
         )
@@ -276,17 +297,21 @@ def derive_workflow_status(
             "steps": [
                 ("Demo fixture dataset loaded", "done"),
                 ("Market data analyzed", "done"),
-                ("Report generated", "done"),
+                ("Brief generated", "done"),
             ],
         }
 
     interrupted = is_interrupted(result)
+    payload = extract_interrupt_payload(result) or {} if interrupted else {}
+    interrupt_type = payload.get("interrupt_type")
     status = result.get("workflow_status")
     has_query = bool(result.get("user_query"))
     has_search_params = bool(result.get("search_params"))
+    has_search_plan = bool(result.get("search_plan"))
     has_metadata = bool(result.get("search_metadata"))
     has_analysis = bool(result.get("analysis_results"))
     has_report = result.get("final_report") is not None
+    retries = int(result.get("search_retries") or 0)
 
     steps: list[tuple[str, str]] = [
         ("Request submitted", "done" if has_query else "pending"),
@@ -294,31 +319,47 @@ def derive_workflow_status(
             "Request analyzed & validated",
             "failed"
             if status == "failed" and not has_search_params
-            else ("active" if interrupted else ("done" if has_search_params else "pending")),
+            else (
+                "active"
+                if interrupted and interrupt_type != "plan_approval"
+                else ("done" if has_search_params else "pending")
+            ),
         ),
         (
             "Human-in-the-loop clarification",
             "failed"
             if status == "max_attempts_exceeded"
-            else ("active" if interrupted else ("done" if result.get("clarification_attempts") else "skipped")),
+            else (
+                "active"
+                if interrupted and interrupt_type != "plan_approval"
+                else ("done" if result.get("clarification_attempts") else "skipped")
+            ),
         ),
         (
-            "Job postings retrieved, normalized & deduplicated",
+            "Search plan drafted",
+            "active"
+            if interrupted and interrupt_type == "plan_approval"
+            else ("done" if has_search_plan else "pending"),
+        ),
+        (
+            f"Job postings fetched & deduplicated{f' ({retries} broadening retries)' if retries else ''}",
             "failed"
             if status == "failed" and has_search_params and not has_report
             else ("done" if has_metadata and status == "completed" else "pending"),
         ),
         (
-            "Market analyzed & report generated",
+            "Parallel batch analysis & market brief generated",
             "done" if has_analysis and has_report and status == "completed" else "pending",
         ),
     ]
 
     if interrupted:
-        payload = extract_interrupt_payload(result) or {}
-        attempt = payload.get("attempt", 1)
-        max_attempts = payload.get("max_attempts", 3)
-        label = f"Waiting for clarification (attempt {attempt} of {max_attempts})"
+        if interrupt_type == "plan_approval":
+            label = "Waiting for search plan approval"
+        else:
+            attempt = payload.get("attempt", 1)
+            max_attempts = payload.get("max_attempts", 3)
+            label = f"Waiting for clarification (attempt {attempt} of {max_attempts})"
     elif status == "completed" and has_report:
         label = "Completed"
     elif status == "max_attempts_exceeded":
@@ -356,7 +397,7 @@ def prepare_report_downloads(
     role_slug = re.sub(r"[^A-Za-z0-9]+", "_", (report.role or "market").lower()).strip("_") or "market"
     loc_slug = re.sub(r"[^A-Za-z0-9]+", "_", (report.location or "report").lower()).strip("_") or "report"
     date_part = datetime.now(timezone.utc).strftime("%Y%m%d")
-    prefix = "demo_fixture_" if is_demo else "talent_market_report_"
+    prefix = "demo_fixture_" if is_demo else "talent_market_brief_"
     stem = f"{prefix}{role_slug}_{loc_slug}_{date_part}"
 
     return {
