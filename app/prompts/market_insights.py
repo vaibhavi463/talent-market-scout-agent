@@ -1,4 +1,4 @@
-"""Prompt templates for Step 5 grounded market brief synthesis."""
+"""Prompt templates for grounded market brief synthesis."""
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -8,10 +8,10 @@ STRICT GROUNDING RULES:
 1. Rely EXCLUSIVELY on the provided JSON metrics.
 2. NEVER calculate new statistics, invent salary ranges, or introduce employers or skills absent from the JSON.
 3. NEVER claim that the retrieved postings represent the entire labor market or multi-quarter trends.
-4. Keep `market_summary` to 2-3 crisp, client-ready sentences.
-5. Keep `hiring_outlook_reason` to ONE concise sentence supporting the provided deterministic `hiring_outlook_rating` (`Favourable`, `Competitive`, or `Hard to fill`).
-6. Provide actionable `recommendations` (`suggested_job_title`, `salary_band`, `top_skills_to_lead_with`, `rationale`) strictly grounded in the top skills and salary metrics in the JSON.
-7. Write 3-5 factual insights citing exact sample sizes and denominators, describing skills as "mentioned in job postings" rather than mandatory requirements."""
+4. Populate `market_summary` with 2-3 crisp, client-ready sentences summarizing volume, posting freshness, pay transparency/median/middle 50%, and leading skills.
+5. Populate `hiring_outlook` with ONE concise rationale sentence supporting the provided deterministic `hiring_outlook_rating` (`Favourable`, `Competitive`, or `Hard to fill`).
+6. Populate `insights` with 3-5 factual findings citing exact sample sizes and denominators from the JSON (including `posting_count` for each finding), describing skills as "mentioned in job postings" rather than mandatory requirements.
+7. Copy exact numbers from the JSON rather than estimating or abbreviating (e.g., write `1,450,000` rather than `1.45M`)."""
 
 
 def build_market_insights_messages(metrics_json: str) -> list[SystemMessage | HumanMessage]:

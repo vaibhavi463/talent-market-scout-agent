@@ -79,7 +79,7 @@ def export_report_markdown(report: TalentMarketReport) -> str:
         ]
     )
     if report.outlook is not None:
-        lines.append(f"- **Hiring Outlook:** **{report.outlook.rating}** — {report.outlook.reason}")
+        lines.append(f"- **Hiring Outlook:** **{report.outlook.rating}**")
     if dq.partial_results:
         lines.append("- **Retrieval Status:** Partial results (pagination interrupted)")
     lines.append("")
@@ -121,13 +121,23 @@ def export_report_markdown(report: TalentMarketReport) -> str:
         lines.append("_No insights available._")
     lines.append("")
 
-    # 4. Salary Analysis (Median, Middle 50%, Pay Disclosure %)
+    # 4. Salary Analysis (Median, Middle 50%, Explicit Pay Disclosure %)
     sa = report.salary_analysis
+    explicit_cnt = (
+        sa.explicit_salary_postings
+        if (sa.explicit_salary_postings or sa.predicted_salary_postings)
+        else sa.postings_with_salary
+    )
+    pred_note = (
+        f"; {sa.predicted_salary_postings} provider-estimated"
+        if sa.predicted_salary_postings > 0
+        else ""
+    )
     lines.extend(
         [
             "## 4. Salary Analysis",
             "",
-            f"- **Pay Disclosure Rate:** {sa.pay_disclosure_rate_pct:.1f}% ({sa.postings_with_salary} of {sa.total_postings} postings)",
+            f"- **Pay Disclosure Rate (Explicit):** {sa.pay_disclosure_rate_pct:.1f}% ({explicit_cnt} of {sa.total_postings} postings{pred_note})",
             f"- **Summary:** {sa.summary_note}",
             "",
         ]
@@ -228,11 +238,16 @@ def export_report_markdown(report: TalentMarketReport) -> str:
 
     # 9. Run Notes, Q&A & Limitations
     rn = report.run_notes
+    irrel_note = (
+        f" ({rn.postings_filtered_irrelevant} irrelevant filtered out)"
+        if rn.postings_filtered_irrelevant > 0
+        else ""
+    )
     lines.extend(
         [
             "## 9. Run Notes & Limitations",
             "",
-            f"- **Postings Fetched / Deduplicated / Analyzed:** {rn.postings_fetched} / {rn.postings_deduplicated} / {rn.postings_analyzed}",
+            f"- **Postings Fetched / Deduplicated / Relevant Analyzed:** {rn.postings_fetched} / {rn.postings_deduplicated} / {rn.postings_analyzed}{irrel_note}",
             f"- **Tool Calls / Search Retries / Batches Processed:** {rn.tool_calls_count} / {rn.search_retries} / {rn.batches_processed}",
         ]
     )

@@ -48,6 +48,9 @@ def _build_insights_llm(settings: Settings) -> Any:
     return llm.with_structured_output(_GeneratedInsightsOutput)
 
 
+_DEFAULT_BUILD_INSIGHTS_LLM = _build_insights_llm
+
+
 def assign_confidence(
     posting_count: int,
     total_postings: int,
@@ -121,11 +124,19 @@ def classify_hiring_outlook(
     )
 
     rating: HiringOutlookRating
-    if n < 10 or (senior_share >= 40.0 and employer_analysis.unique_employers >= 5):
+    if n < 10:
         rating = "Hard to fill"
         reason = (
-            f"Thin/specialized snapshot ({n} unique postings, {round(senior_share, 1)}% senior/lead titles"
-            f"{', after search broadening' if search_retries > 0 else ''}); expect longer time-to-fill and targeted sourcing."
+            f"Thin visible supply ({n} unique postings"
+            f"{', even after search broadening' if search_retries > 0 else ''}); "
+            "expect longer time-to-fill and targeted outbound sourcing."
+        )
+    elif senior_share >= 40.0 and employer_analysis.unique_employers >= 5:
+        rating = "Hard to fill"
+        reason = (
+            f"Senior-skewed demand ({round(senior_share, 1)}% senior/lead/staff titles across "
+            f"{employer_analysis.unique_employers} competing employers in {n} postings); "
+            "expect longer time-to-fill or premium pay."
         )
     elif employer_analysis.unique_employers >= 5 and top_emp_share < 40.0 and (
         recent_14_pct >= 30.0 or n >= 20
@@ -133,7 +144,7 @@ def classify_hiring_outlook(
         rating = "Competitive"
         reason = (
             f"{n} active postings spread across {employer_analysis.unique_employers} employers "
-            f"(pay disclosed on {salary_analysis.pay_disclosure_rate_pct}%), meaning competitive pay and clear skill positioning matter."
+            f"(explicit pay disclosed on {salary_analysis.pay_disclosure_rate_pct}%), meaning competitive pay and clear skill positioning matter."
         )
     else:
         rating = "Favourable"
@@ -284,12 +295,22 @@ def generate_deterministic_insights(
         )
         curr = primary_sal.currency or "unspecified currency"
         period = primary_sal.salary_period or "annual"
+        disclosed_cnt = (
+            salary_analysis.explicit_salary_postings
+            if (salary_analysis.explicit_salary_postings or salary_analysis.predicted_salary_postings)
+            else salary_analysis.postings_with_salary
+        )
+        pred_suffix = (
+            f" ({salary_analysis.predicted_salary_postings} additional postings had provider-estimated pay)"
+            if salary_analysis.predicted_salary_postings > 0
+            else ""
+        )
         insights.append(
             MarketInsight(
                 title="Compensation Distribution & Pay Transparency",
                 insight=(
-                    f"Pay is disclosed on {salary_analysis.postings_with_salary} of {unique_count} "
-                    f"postings ({salary_analysis.pay_disclosure_rate_pct}%). Across {primary_sal.sample_size} "
+                    f"Explicit pay is disclosed on {disclosed_cnt} of {unique_count} "
+                    f"postings ({salary_analysis.pay_disclosure_rate_pct}%){pred_suffix}. Across {primary_sal.sample_size} "
                     f"comparable {curr} {period} postings, median pay is {primary_sal.median_salary:,.0f} "
                     f"with middle 50% from {primary_sal.p25_salary:,.0f} to {primary_sal.p75_salary:,.0f} "
                     f"(full range {primary_sal.min_salary:,.0f}–{primary_sal.max_salary:,.0f})."
@@ -299,7 +320,7 @@ def generate_deterministic_insights(
                 confidence_reason=reason_sal,
                 supporting_evidence=[
                     f"salary_sample_size={primary_sal.sample_size}",
-                    f"pay_disclosure_rate={salary_analysis.pay_disclosure_rate_pct}%",
+                    f"explicit_pay_disclosure_rate={salary_analysis.pay_disclosure_rate_pct}%",
                 ],
                 source="deterministic",
             )
@@ -380,9 +401,16 @@ def generate_deterministic_insights(
             )
         )
 
+    top_skill_names = ", ".join(s.skill for s in skills_analysis.top_skills[:3])
+    skills_sentence = (
+        f" Leading skills mentioned include {top_skill_names}."
+        if top_skill_names
+        else ""
+    )
     summary = (
-        f"Analyzed {unique_count} unique postings for {role_label} in {loc_label}. "
-        f"{salary_analysis.summary_note} Hiring outlook is {outlook.rating}: {outlook.reason}"
+        f"Analyzed {unique_count} unique postings across {employer_analysis.unique_employers} "
+        f"employers for {role_label} in {loc_label}. "
+        f"{salary_analysis.summary_note}{skills_sentence}"
     )
     if data_quality.partial_results:
         summary += " Note: retrieval was partial due to an upstream pagination failure."
@@ -391,13 +419,16 @@ def generate_deterministic_insights(
 
 
 def _collect_allowed_numbers(payload: dict[str, Any]) -> set[str]:
-    """Collect normalized string representations of all deterministic numbers in payload."""
-    allowed: set[str] = set()
+    """Collect normalized string representations of all deterministic numbers and structural constants."""
+    # Structural window/percentile labels ("last 7/14/30 days", "middle 50%", "P25/P75", "100%")
+    allowed: set[str] = {"7", "14", "25", "30", "50", "75", "100"}
 
     def _walk(obj: Any) -> None:
         if isinstance(obj, bool):
             return
         if isinstance(obj, (int, float)):
+            rounded_int = str(int(round(obj)))
+            allowed.add(rounded_int)
             allowed.add(str(int(obj)) if float(obj).is_integer() else f"{obj:g}")
             allowed.add(f"{obj:.1f}")
             allowed.add(f"{obj:.2f}")
@@ -490,8 +521,8 @@ def generate_market_insights(
     allowed_numbers = _collect_allowed_numbers(metrics_payload)
 
     try:
-        # Use _build_insights_llm if monkeypatched in tests, otherwise fallback-capable helper.
-        if _build_insights_llm.__module__ != __name__:
+        # Use _build_insights_llm directly when monkeypatched in tests; otherwise use fallback helper.
+        if _build_insights_llm is not _DEFAULT_BUILD_INSIGHTS_LLM:
             llm = _build_insights_llm(active_settings)
             raw_out = llm.invoke(build_market_insights_messages(json.dumps(metrics_payload)))
             parsed = (
@@ -500,20 +531,11 @@ def generate_market_insights(
                 else _GeneratedInsightsOutput.model_validate(raw_out)
             )
         else:
-            llm = _build_insights_llm(active_settings)
-            if callable(getattr(llm, "invoke", None)) and type(llm).__name__ != "RunnableSequence":
-                raw_out = llm.invoke(build_market_insights_messages(json.dumps(metrics_payload)))
-                parsed = (
-                    raw_out
-                    if isinstance(raw_out, _GeneratedInsightsOutput)
-                    else _GeneratedInsightsOutput.model_validate(raw_out)
-                )
-            else:
-                parsed, _model = invoke_structured_with_fallback(
-                    build_market_insights_messages(json.dumps(metrics_payload)),
-                    _GeneratedInsightsOutput,
-                    active_settings,
-                )
+            parsed, _model = invoke_structured_with_fallback(
+                build_market_insights_messages(json.dumps(metrics_payload)),
+                _GeneratedInsightsOutput,
+                active_settings,
+            )
         if not _is_llm_output_grounded(parsed, allowed_numbers):
             return det_summary, det_outlook, det_recs, det_insights
     except Exception:  # noqa: BLE001
@@ -522,11 +544,25 @@ def generate_market_insights(
     grounded_insights: list[MarketInsight] = []
     for item in parsed.insights:
         count = item.posting_count if item.posting_count > 0 else data_quality.unique_postings
+        combined_lower = f"{item.title} {item.insight}".lower()
+        is_salary_insight = any(
+            kw in combined_lower for kw in ("salary", "compensation", "pay ", "pay,", "pay.")
+        )
+        predicted_only = False
+        if is_salary_insight:
+            sal_n = (
+                salary_analysis.primary_statistics.sample_size
+                if salary_analysis.primary_statistics.sample_size > 0
+                else salary_analysis.explicit_salary_postings
+            )
+            count = min(count, sal_n) if sal_n > 0 else 0
+            predicted_only = salary_analysis.primary_statistics.is_predicted is True
         conf, conf_reason = assign_confidence(
             count,
             data_quality.unique_postings,
             partial_results=data_quality.partial_results,
             broadened=search_retries > 0,
+            predicted_only=predicted_only,
         )
         grounded_insights.append(
             MarketInsight(

@@ -76,6 +76,7 @@ def _isolate_stage5_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ADZUNA_APP_KEY", "mock-adzuna-key")
     monkeypatch.setenv("ADZUNA_RETRY_BACKOFF_SECONDS", "0.0")
     monkeypatch.setenv("ENABLE_LLM_INSIGHTS", "false")
+    monkeypatch.setenv("ENABLE_LLM_TOOL_CALLING", "false")
     monkeypatch.setenv("ENABLE_LLM_BATCH_ANALYSIS", "false")
     yield
     get_settings.cache_clear()
@@ -626,3 +627,137 @@ def test_confidence_tags_and_hiring_outlook_enum_classification() -> None:
     assert report.recommendations is not None
     assert report.recommendations.suggested_job_title == "Python Developer"
     assert any(i.confidence == "High" for i in report.market_insights)
+
+
+def test_salary_analyzer_guards_already_annual_adzuna_pay_and_excludes_predicted_from_disclosure() -> None:
+    """Never multiplies already-annual pay on JD prose ('daily standups'/'monthly reports'), and excludes predicted pay from disclosure %."""
+    postings = [
+        _posting(
+            "1",
+            salary_min=150000,
+            salary_max=190000,
+            salary_currency=None,
+            salary_is_predicted=False,
+            description="Lead daily standups, weekly syncs, and monthly architecture reviews.",
+        ),
+        _posting(
+            "2",
+            salary_min=160000,
+            salary_max=624000,
+            salary_currency=None,
+            salary_is_predicted=False,
+            description="Competitive pay; hourly support shifts covered by ops team.",
+        ),
+        _posting(
+            "3",
+            salary_min=65,
+            salary_max=75,
+            salary_currency=None,
+            salary_is_predicted=False,
+            description="Contract role paying $65-$75 per hour.",
+        ),
+        _posting(
+            "4",
+            salary_min=140000,
+            salary_max=170000,
+            salary_currency=None,
+            salary_is_predicted=True,
+            description="Weekly product meetings and daily deployments.",
+        ),
+        _posting(
+            "5",
+            salary_min=145000,
+            salary_max=175000,
+            salary_currency=None,
+            salary_is_predicted=True,
+            description="Hourly monitoring tools and monthly releases.",
+        ),
+    ]
+
+    res = analyze_salaries(postings, country_code="us", normalize_to_annual=True)
+    # Only 3 of 5 are explicitly disclosed (60.0%); 2 are provider-predicted.
+    assert res.explicit_salary_postings == 3
+    assert res.predicted_salary_postings == 2
+    assert res.pay_disclosure_rate_pct == 60.0
+    # Max must stay at 624,000 (NOT 624,000 * 2,080 = 1.29B!)
+    assert res.primary_statistics.max_salary == 624000.0
+    assert res.primary_statistics.min_salary == 135200.0  # 65 * 2080
+    # Predicted cohort must also stay un-inflated
+    pred_cohorts = [c for c in res.cohorts if c.is_predicted is True]
+    assert len(pred_cohorts) == 1
+    assert pred_cohorts[0].max_salary == 175000.0
+
+
+def test_grounded_insights_accept_structural_window_and_percentile_numbers_and_clean_outlook(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Grounded Gemini prose mentioning 'middle 50%' and 'last 14 days' passes; 500-posting senior outlook is not called 'Thin'."""
+    from app.analysis.insights_generator import classify_hiring_outlook
+
+    monkeypatch.setenv("ENABLE_LLM_INSIGHTS", "true")
+    monkeypatch.setenv("GOOGLE_API_KEY", "mock-key")
+    get_settings.cache_clear()
+
+    postings = [
+        _posting(
+            str(i),
+            title="Senior Software Engineer" if i % 2 == 0 else "Software Engineer",
+            company=f"Company {i % 10}",
+            salary_min=130000,
+            salary_max=190000,
+            salary_currency="USD",
+            salary_is_predicted=False,
+        )
+        for i in range(30)
+    ]
+    salary = analyze_salaries(postings, country_code="us")
+    skills = analyze_skills(postings)
+    employers = analyze_employers(postings)
+    demand = analyze_demand(postings, employer_analysis=employers)
+
+    outlook = classify_hiring_outlook(
+        hiring_demand=demand,
+        employer_analysis=employers,
+        salary_analysis=salary,
+    )
+    assert outlook.rating == "Hard to fill"
+    assert "thin" not in outlook.reason.lower()
+    assert "senior-skewed" in outlook.reason.lower()
+
+    from app.analysis.report_builder import _build_data_quality
+
+    dq = _build_data_quality(
+        unique_count=30,
+        search_metadata={},
+        salary_analysis=salary,
+        skills_analysis=skills,
+        employer_analysis=employers,
+    )
+
+    class _StructuralNumbersLLM:
+        def invoke(self, _messages: Any) -> _GeneratedInsightsOutput:
+            return _GeneratedInsightsOutput(
+                market_summary="Analyzed 30 postings with median pay 160,000 and middle 50% from 160,000 to 160,000 over the last 14 days.",
+                hiring_outlook="High senior share across 10 competing employers makes this role harder to fill.",
+                insights=[
+                    _LLMInsightItem(
+                        title="Compensation",
+                        insight="Middle 50% sits between 160,000 and 160,000 across 30 postings.",
+                        posting_count=30,
+                        supporting_evidence=["n=30"],
+                    )
+                ],
+            )
+
+    monkeypatch.setattr(insights_generator, "_build_insights_llm", lambda _s: _StructuralNumbersLLM())
+    summary, _out, _recs, insights = generate_market_insights(
+        role="Software Engineer",
+        location="Austin, Texas",
+        data_quality=dq,
+        salary_analysis=salary,
+        skills_analysis=skills,
+        employer_analysis=employers,
+        hiring_demand=demand,
+    )
+    assert "middle 50%" in summary.lower()
+    assert insights[0].source == "gemini_grounded"

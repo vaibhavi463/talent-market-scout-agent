@@ -134,6 +134,7 @@ def run_market_analysis(
     params = dict(search_params or {})
     plan = dict(search_plan or {})
 
+    deduplicated_count = len(unique_postings)
     if batch_extractions:
         skills_analysis, analyzed_pool = merge_batched_skill_extractions(
             unique_postings,
@@ -144,6 +145,7 @@ def run_market_analysis(
         analyzed_pool = list(unique_postings)
 
     unique_count = len(analyzed_pool)
+    filtered_irrelevant_count = max(0, deduplicated_count - unique_count)
     country_code = metadata.get("country") or plan.get("country_code")
     target_currency = params.get("currency") or plan.get("target_currency")
 
@@ -171,6 +173,8 @@ def run_market_analysis(
         "search_params": params,
         "search_metadata": metadata,
         "search_plan": plan or None,
+        "deduplicated_count": deduplicated_count,
+        "filtered_irrelevant_count": filtered_irrelevant_count,
         "data_quality": data_quality.model_dump(),
         "salary_analysis": salary_analysis.model_dump(),
         "skills_analysis": skills_analysis.model_dump(),
@@ -271,11 +275,23 @@ def build_market_report(
             f"Recalled saved user preferences from LangGraph Store: {recalled_preferences}."
         )
 
+    deduped_total = max(
+        int(metadata.get("unique_result_count") or 0),
+        int(analysis.get("deduplicated_count") or 0),
+        data_quality.unique_postings,
+    )
+    analyzed_total = skills_analysis.analyzed_postings or data_quality.unique_postings
+    filtered_irrelevant = max(
+        int(analysis.get("filtered_irrelevant_count") or 0),
+        max(0, deduped_total - data_quality.unique_postings),
+    )
+
     run_notes = RunNotes(
         questions_and_answers=_parse_clarification_qa(clarification_history),
         postings_fetched=data_quality.total_retrieved_postings,
-        postings_deduplicated=data_quality.unique_postings,
-        postings_analyzed=skills_analysis.analyzed_postings or data_quality.unique_postings,
+        postings_deduplicated=deduped_total,
+        postings_filtered_irrelevant=filtered_irrelevant,
+        postings_analyzed=analyzed_total,
         search_retries=search_retries,
         broadening_applied=broadening_list,
         tool_calls_count=len(tool_calls_log or []),
