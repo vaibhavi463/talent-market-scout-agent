@@ -85,6 +85,7 @@ def _isolate_ui_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ADZUNA_APP_KEY", "mock-ui-adzuna-key")
     monkeypatch.setenv("ADZUNA_RETRY_BACKOFF_SECONDS", "0.0")
     monkeypatch.setenv("ENABLE_LLM_INSIGHTS", "false")
+    monkeypatch.setenv("ENABLE_LLM_TOOL_CALLING", "false")
     monkeypatch.setenv("ENABLE_LLM_BATCH_ANALYSIS", "false")
     yield
     get_settings.cache_clear()

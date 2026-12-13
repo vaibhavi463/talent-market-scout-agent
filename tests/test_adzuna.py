@@ -94,6 +94,7 @@ def _reset_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ADZUNA_MAX_RETRIES", "1")
     monkeypatch.setenv("ADZUNA_RETRY_BACKOFF_SECONDS", "0.0")
     monkeypatch.setenv("ENABLE_LLM_INSIGHTS", "false")
+    monkeypatch.setenv("ENABLE_LLM_TOOL_CALLING", "false")
     monkeypatch.setenv("ENABLE_LLM_BATCH_ANALYSIS", "false")
     yield
     get_settings.cache_clear()

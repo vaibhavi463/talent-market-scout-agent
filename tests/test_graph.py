@@ -78,6 +78,7 @@ def _isolate_settings_and_mock_gemini(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ADZUNA_APP_KEY", "test-adzuna-key")
     monkeypatch.setenv("ADZUNA_RETRY_BACKOFF_SECONDS", "0.0")
     monkeypatch.setenv("ENABLE_LLM_INSIGHTS", "false")
+    monkeypatch.setenv("ENABLE_LLM_TOOL_CALLING", "false")
     monkeypatch.setenv("ENABLE_LLM_BATCH_ANALYSIS", "false")
 
     default_stub = _StubAnalyzer(
@@ -1362,6 +1363,7 @@ def test_real_llm_tool_calling_fetch_agent_binds_and_executes_search_adzuna_jobs
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """fetch_agent_node uses bound tool calls emitted by Gemini and logs them in tool_calls_log."""
+    monkeypatch.setenv("ENABLE_LLM_TOOL_CALLING", "true")
     monkeypatch.setenv("ENABLE_LLM_BATCH_ANALYSIS", "true")
     monkeypatch.setenv("MIN_POSTINGS_THRESHOLD", "2")
     get_settings.cache_clear()

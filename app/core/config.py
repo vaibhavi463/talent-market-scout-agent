@@ -174,6 +174,11 @@ class Settings(BaseSettings):
         alias="ENABLE_PLAN_APPROVAL_PAUSE",
         description="Optional second HITL pause allowing user approval of SearchPlan.",
     )
+    enable_llm_tool_calling: bool = Field(
+        default=True,
+        alias="ENABLE_LLM_TOOL_CALLING",
+        description="Enable Gemini search planning and bound tool-calling with deterministic fallback.",
+    )
     enable_llm_batch_analysis: bool = Field(
         default=True,
         alias="ENABLE_LLM_BATCH_ANALYSIS",
@@ -265,6 +270,7 @@ class Settings(BaseSettings):
             "max_search_retries": self.max_search_retries,
             "analysis_batch_size": self.analysis_batch_size,
             "enable_plan_approval_pause": self.enable_plan_approval_pause,
+            "enable_llm_tool_calling": self.enable_llm_tool_calling,
             "enable_llm_batch_analysis": self.enable_llm_batch_analysis,
             "enable_llm_insights": self.enable_llm_insights,
             "reports_output_dir": self.reports_output_dir,

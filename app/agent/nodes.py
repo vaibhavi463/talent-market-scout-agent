@@ -1236,8 +1236,8 @@ def plan_search_node(state: AgentState) -> dict[str, Any]:
     fallback_plan = _build_deterministic_search_plan(validated, resolved_country, settings)
     plan = fallback_plan
 
-    # Optionally refine title variants via Gemini when API key is configured and LLM insights/planning active
-    if settings.has_google_api_key() and settings.enable_llm_batch_analysis:
+    # Refine title variants via Gemini when API key and tool-calling/planning LLM mode are active
+    if settings.has_google_api_key() and settings.enable_llm_tool_calling:
         try:
             planner = _build_search_planner(settings)
             messages = build_search_plan_messages(
@@ -1334,7 +1334,10 @@ def approve_plan_node(state: AgentState, config: RunnableConfig) -> dict[str, An
         updated_plan = dict(plan)
         for key in ("title_variants", "location", "country_code", "max_days_old", "target_currency"):
             if key in response and response[key] is not None:
-                updated_plan[key] = response[key]
+                val = response[key]
+                if key == "title_variants" and isinstance(val, str):
+                    val = [v.strip() for v in val.split(",") if v.strip()][:4]
+                updated_plan[key] = val
         validated_plan = SearchPlan.model_validate(updated_plan)
         return {
             "search_plan": validated_plan.model_dump(mode="json"),
@@ -1390,7 +1393,7 @@ def fetch_agent_node(state: AgentState) -> dict[str, Any]:
     broadening_history = list(state.get("broadening_history") or [])
     planned_calls: list[dict[str, Any]] = []
 
-    if settings.has_google_api_key() and settings.enable_llm_batch_analysis:
+    if settings.has_google_api_key() and settings.enable_llm_tool_calling:
         try:
             tool_agent = _build_fetch_tool_agent(settings)
             messages = build_fetch_agent_messages(
@@ -1676,8 +1679,10 @@ def route_after_deduplicate(
     settings = get_settings()
     postings = list(state.get("job_postings") or [])
     retries = int(state.get("search_retries") or 0)
+    plan = state.get("search_plan") or {}
+    min_threshold = int(plan.get("min_postings_threshold") or settings.min_postings_threshold)
 
-    if len(postings) < settings.min_postings_threshold and retries < settings.max_search_retries:
+    if len(postings) < min_threshold and retries < settings.max_search_retries:
         return "broaden_search"
 
     if not postings:
@@ -1736,7 +1741,6 @@ def analyze_batch_node(batch_state: dict[str, Any]) -> dict[str, Any]:
     batch_index = int(batch_state.get("batch_index", 0))
     postings = list(batch_state.get("postings") or [])
     role = str(batch_state.get("role") or "")
-    location = str(batch_state.get("location") or "")
 
     if not postings:
         return {"batch_extractions": []}
