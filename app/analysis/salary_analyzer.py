@@ -100,6 +100,13 @@ def analyze_salaries(
         if s_min is not None and s_max is not None and s_min > s_max:
             exclusion_reasons["inverted_salary_range"] += 1
             continue
+        if (s_min is None or s_min == 0) and (s_max is None or s_max == 0):
+            exclusion_reasons["zero_salary_placeholder"] += 1
+            continue
+        if s_min == 0:
+            s_min = None
+        if s_max == 0:
+            s_max = None
 
         if s_min is not None and s_max is not None:
             low, high, midpoint = s_min, s_max, (s_min + s_max) / 2.0

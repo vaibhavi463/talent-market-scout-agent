@@ -109,18 +109,30 @@ def test_salary_analyzer_computes_min_max_mean_median_and_excludes_missing() -> 
     assert primary.mean_salary == 86666.67
 
 
-def test_salary_analyzer_rejects_negative_and_inverted_dict_salaries() -> None:
-    """Negative and inverted raw salary records are excluded cleanly with reasons."""
+def test_salary_analyzer_rejects_negative_zero_and_inverted_dict_salaries() -> None:
+    """Negative, zero-placeholder, and inverted raw salary records are handled safely."""
     records = [
         {"provider_job_id": "1", "title": "Dev", "salary_min": -5000, "salary_max": 50000},
         {"provider_job_id": "2", "title": "Dev", "salary_min": 90000, "salary_max": 70000},
+        {"provider_job_id": "3", "title": "Dev", "salary_min": 0, "salary_max": 0},
     ]
     result = analyze_salaries(records)
     assert result.postings_with_salary == 0
-    assert result.excluded_count == 2
+    assert result.excluded_count == 3
     assert result.exclusion_reasons["negative_salary"] == 1
     assert result.exclusion_reasons["inverted_salary_range"] == 1
+    assert result.exclusion_reasons["zero_salary_placeholder"] == 1
     assert result.has_sufficient_data is False
+
+    # Zero lower bound with positive upper bound ignores 0 placeholder instead of reporting min=0
+    mixed = [
+        {"provider_job_id": "4", "title": "Dev", "salary_min": 0, "salary_max": 800000},
+        {"provider_job_id": "5", "title": "Dev", "salary_min": 600000, "salary_max": 1000000},
+    ]
+    mixed_res = analyze_salaries(mixed)
+    assert mixed_res.has_sufficient_data is True
+    assert mixed_res.primary_statistics.min_salary == 600000.0
+    assert mixed_res.primary_statistics.max_salary == 1000000.0
 
 
 def test_salary_analyzer_separates_currencies_periods_and_predicted_flags() -> None:

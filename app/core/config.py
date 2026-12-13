@@ -59,7 +59,7 @@ class Settings(BaseSettings):
         description="Google Gemini API key. Never logged or serialized in plaintext.",
     )
     gemini_model: str = Field(
-        default="gemini-2.5-flash",
+        default="gemini-3.5-flash-lite",
         alias="GEMINI_MODEL",
         description="Default Gemini model identifier for LLM stages.",
     )

@@ -59,10 +59,22 @@ def export_report_markdown(report: TalentMarketReport) -> str:
     lines: list[str] = [
         f"# Talent Market Intelligence Report: {role_title} ({loc_title})",
         "",
-        f"- **Generated At:** {report.report_generated_at or 'N/A'}",
-        f"- **Provider:** {report.provider}",
-        f"- **Unique Postings Analyzed:** {report.job_count}",
     ]
+    if "demo_fixture" in report.provider.lower():
+        lines.extend(
+            [
+                "> **Notice:** This report was generated from offline demo fixture data "
+                "and does not represent live Adzuna or Gemini API results.",
+                "",
+            ]
+        )
+    lines.extend(
+        [
+            f"- **Generated At:** {report.report_generated_at or 'N/A'}",
+            f"- **Provider:** {report.provider}",
+            f"- **Unique Postings Analyzed:** {report.job_count}",
+        ]
+    )
     if dq.partial_results:
         lines.append("- **Retrieval Status:** Partial results (pagination interrupted)")
     lines.append("")

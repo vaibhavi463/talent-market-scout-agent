@@ -76,6 +76,7 @@ def _isolate_settings_and_mock_gemini(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
     monkeypatch.setenv("ADZUNA_APP_ID", "test-adzuna-id")
     monkeypatch.setenv("ADZUNA_APP_KEY", "test-adzuna-key")
+    monkeypatch.setenv("ENABLE_LLM_INSIGHTS", "false")
 
     default_stub = _StubAnalyzer(
         response=RequestExtractionResult(

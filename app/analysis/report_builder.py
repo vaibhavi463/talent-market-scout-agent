@@ -67,6 +67,11 @@ def _collect_limitations(
 ) -> list[str]:
     limitations: list[str] = []
 
+    if "demo_fixture" in provider.lower():
+        limitations.append(
+            "Sample demo fixture dataset only — not live Adzuna API or Gemini results."
+        )
+
     if data_quality.unique_postings == 0:
         limitations.append(
             "Zero job postings were retrieved; market statistics could not be computed."
@@ -217,3 +222,86 @@ def build_market_report(
         data_limitations=limitations,
         limitations=limitations,
     )
+
+
+def get_demo_fixture_postings() -> list[dict[str, Any]]:
+    """Return clearly labelled sample job postings for offline Stage 5/6 demonstrations."""
+    return [
+        {
+            "provider": "adzuna_demo_fixture",
+            "provider_job_id": "demo-1",
+            "title": "Senior Python Backend Engineer",
+            "company": "Demo FinTech Ltd",
+            "location": "London, UK",
+            "description": "Build FastAPI services on AWS with PostgreSQL, Docker, and Kubernetes. Per annum.",
+            "redirect_url": "https://example.com/jobs/demo-1",
+            "created_at": "2026-12-01T10:00:00Z",
+            "category": "IT Jobs",
+            "contract_type": "permanent",
+            "contract_time": "full_time",
+            "salary_min": 75000.0,
+            "salary_max": 95000.0,
+            "salary_is_predicted": False,
+            "salary_currency": "GBP",
+        },
+        {
+            "provider": "adzuna_demo_fixture",
+            "provider_job_id": "demo-2",
+            "title": "Python Data Engineer",
+            "company": "Demo Analytics Corp",
+            "location": "London, UK",
+            "description": "SQL, Python, Docker, and AWS data pipelines with strong communication. Annual salary.",
+            "redirect_url": "https://example.com/jobs/demo-2",
+            "created_at": "2026-12-02T12:00:00Z",
+            "category": "IT Jobs",
+            "contract_type": "permanent",
+            "contract_time": "full_time",
+            "salary_min": 65000.0,
+            "salary_max": 85000.0,
+            "salary_is_predicted": False,
+            "salary_currency": "GBP",
+        },
+        {
+            "provider": "adzuna_demo_fixture",
+            "provider_job_id": "demo-3",
+            "title": "Lead Python AI Engineer",
+            "company": "Demo FinTech Ltd",
+            "location": "Remote",
+            "description": "LangChain, LangGraph, Python, and leadership experience.",
+            "redirect_url": "https://example.com/jobs/demo-3",
+            "created_at": "2026-12-03T09:00:00Z",
+            "category": "IT Jobs",
+            "contract_type": "contract",
+            "contract_time": "full_time",
+            "salary_min": None,
+            "salary_max": None,
+            "salary_is_predicted": None,
+            "salary_currency": None,
+        },
+    ]
+
+
+def build_demo_fixture_report(
+    settings: Optional[Settings] = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any], TalentMarketReport]:
+    """Build a deterministic demo fixture dataset, metadata, and TalentMarketReport."""
+    postings = get_demo_fixture_postings()
+    country = settings.adzuna_country if settings is not None else "gb"
+    search_params = {"role": "Python Engineer", "location": "London"}
+    search_metadata: dict[str, Any] = {
+        "provider": "adzuna_demo_fixture",
+        "country": country,
+        "total_available": len(postings),
+        "pages_fetched": 1,
+        "raw_result_count": len(postings),
+        "unique_result_count": len(postings),
+        "partial_results": False,
+    }
+    report = build_market_report(
+        postings,
+        search_params=search_params,
+        search_metadata=search_metadata,
+        settings=settings,
+        use_llm_insights=False,
+    )
+    return postings, search_metadata, report

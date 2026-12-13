@@ -133,9 +133,9 @@ def normalize_adzuna_record(raw: dict[str, Any]) -> Optional[JobPosting]:
 
     salary_min = _coerce_optional_float(raw.get("salary_min"))
     salary_max = _coerce_optional_float(raw.get("salary_max"))
-    if salary_min is not None and salary_min < 0:
+    if salary_min is not None and salary_min <= 0:
         salary_min = None
-    if salary_max is not None and salary_max < 0:
+    if salary_max is not None and salary_max <= 0:
         salary_max = None
     if salary_min is not None and salary_max is not None and salary_min > salary_max:
         salary_min, salary_max = None, None

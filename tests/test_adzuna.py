@@ -92,6 +92,7 @@ def _reset_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ADZUNA_RESULTS_PER_PAGE", "20")
     monkeypatch.setenv("ADZUNA_MAX_PAGES", "3")
     monkeypatch.setenv("ADZUNA_MAX_RETRIES", "1")
+    monkeypatch.setenv("ENABLE_LLM_INSIGHTS", "false")
     yield
     get_settings.cache_clear()
 

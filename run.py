@@ -12,7 +12,7 @@ from app.agent.session import (
     resume_workflow,
     start_workflow,
 )
-from app.analysis.report_builder import build_market_report
+from app.analysis.report_builder import build_demo_fixture_report
 from app.analysis.report_exporter import save_report_files
 from app.core.config import ConfigurationError, Settings, get_settings
 from app.schemas.report import TalentMarketReport
@@ -142,74 +142,7 @@ def _display_market_report(
 def _run_demo_fixture(settings: Settings) -> int:
     """Run a clearly labelled Stage 5 fixture demonstration when live keys are absent."""
     print("\n[DEMO FIXTURE MODE — NOT LIVE ADZUNA OR GEMINI API RESULTS]")
-    demo_postings = [
-        {
-            "provider": "adzuna",
-            "provider_job_id": "demo-1",
-            "title": "Senior Python Backend Engineer",
-            "company": "Demo FinTech Ltd",
-            "location": "London, UK",
-            "description": "Build FastAPI services on AWS with PostgreSQL, Docker, and Kubernetes. Per annum.",
-            "redirect_url": "https://example.com/jobs/demo-1",
-            "created_at": "2026-12-01T10:00:00Z",
-            "category": "IT Jobs",
-            "contract_type": "permanent",
-            "contract_time": "full_time",
-            "salary_min": 75000.0,
-            "salary_max": 95000.0,
-            "salary_is_predicted": False,
-            "salary_currency": "GBP",
-        },
-        {
-            "provider": "adzuna",
-            "provider_job_id": "demo-2",
-            "title": "Python Data Engineer",
-            "company": "Demo Analytics Corp",
-            "location": "London, UK",
-            "description": "SQL, Python, Docker, and AWS data pipelines with strong communication. Annual salary.",
-            "redirect_url": "https://example.com/jobs/demo-2",
-            "created_at": "2026-12-02T12:00:00Z",
-            "category": "IT Jobs",
-            "contract_type": "permanent",
-            "contract_time": "full_time",
-            "salary_min": 65000.0,
-            "salary_max": 85000.0,
-            "salary_is_predicted": False,
-            "salary_currency": "GBP",
-        },
-        {
-            "provider": "adzuna",
-            "provider_job_id": "demo-3",
-            "title": "Lead Python AI Engineer",
-            "company": "Demo FinTech Ltd",
-            "location": "Remote",
-            "description": "LangChain, LangGraph, Python, and leadership experience.",
-            "redirect_url": "https://example.com/jobs/demo-3",
-            "created_at": "2026-12-03T09:00:00Z",
-            "category": "IT Jobs",
-            "contract_type": "contract",
-            "contract_time": "full_time",
-            "salary_min": None,
-            "salary_max": None,
-            "salary_is_predicted": None,
-            "salary_currency": None,
-        },
-    ]
-    report = build_market_report(
-        demo_postings,
-        search_params={"role": "Python Engineer", "location": "London"},
-        search_metadata={
-            "provider": "adzuna_demo_fixture",
-            "country": settings.adzuna_country,
-            "total_available": 3,
-            "pages_fetched": 1,
-            "raw_result_count": 3,
-            "unique_result_count": 3,
-            "partial_results": False,
-        },
-        settings=settings,
-        use_llm_insights=False,
-    )
+    _postings, _metadata, report = build_demo_fixture_report(settings=settings)
     _display_market_report(
         report,
         output_dir=settings.reports_output_dir,
